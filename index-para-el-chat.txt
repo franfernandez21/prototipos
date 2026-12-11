@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente de Diseño & Cotización · Reno Style</title>
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+
+        /* Estilos SVG interactivos del plano */
+        .room-poly {
+            fill: transparent;
+            stroke: transparent;
+            stroke-width: 2;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .room-poly:hover {
+            fill: rgba(255, 255, 255, 0.08);
+            stroke: rgba(255, 255, 255, 0.4);
+        }
+
+        .room-poly.selected {
+            fill: rgba(255, 255, 255, 0.15);
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+
+        /* Tooltip flotante de hover */
+        #room-tooltip {
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            opacity: 0;
+            z-index: 50;
+        }
+
+        /* =================== MODAL DE MUEBLE — VITRINA IZQUIERDA + FORMULARIO AMPLIO DERECHA =================== */
+        .item-dialog {
+            width: min(1220px, calc(100vw - 32px));
+            max-width: 1240px;
+            height: 90vh;
+            max-height: 90vh;
+            margin: auto;
+            padding: 0;
+            border: 0;
+            border-radius: 24px;
+            background: #fffdf9;
+            color: #2a261f;
+            box-shadow: 0 50px 120px -30px rgba(0, 0, 0, .65);
+            overflow: hidden;
+        }
+
+        .item-dialog::backdrop {
+            background: rgba(24, 20, 15, .62);
+            backdrop-filter: blur(6px);
+        }
+
+        .dlg-grid {
+            display: grid;
+            grid-template-columns: 0.94fr 1.06fr;
+            grid-template-rows: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "leftcol rightcol"
+                "footer footer";
+            height: 100%;
+            max-height: 90vh;
+            overflow: hidden;
+        }
+
+        /* ---- COLUMNA IZQUIERDA: VISTA PREVIA PROTAGONISTA + MELAMINAS SIN SCROLL ---- */
+        .dlg-left-col {
+            grid-area: leftcol;
+            display: flex;
+            flex-direction: column;
+            background: #f7f2ea;
+            border-right: 1px solid rgba(120, 95, 65, .15);
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .dlg-vis-header {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(120, 95, 65, .1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .dlg-vis-title {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #a9643c;
+            white-space: nowrap;
+        }
+
+        .dlg-quick-group {
+            display: flex;
+            gap: 5px;
+            flex: 1;
+            max-width: 330px;
+        }
+
+        .dlg-quick-btn {
+            flex: 1;
+            padding: 5px 8px;
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: #fff;
+            border: 1px solid #d6c8b3;
+            border-radius: 999px;
+            cursor: pointer;
+            color: #2a261f;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+
+        .dlg-quick-btn:hover {
+            border-color: #2a261f;
+        }
+
+        .dlg-quick-btn.is-on {
+            background: #2a261f;
+            border-color: #2a261f;
+            color: #fff;
+        }
+
+        /* Escena de imagen grande: ocupa todo el espacio libre sobre las melaminas */
+        .dlg-vis-scene {
+            flex: 1 1 auto;
+            min-height: 190px;
+            padding: 10px 14px;
+            background: #fbf7ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 0.25s ease, padding 0.25s ease;
+        }
+
+        .dlg-vis-scene.is-collapsed {
+            flex: 0 0 0px !important;
+            min-height: 0 !important;
+            height: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .dlg-vis-media {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            filter: drop-shadow(0 10px 22px rgba(24, 20, 15, 0.14));
+        }
+
+        #dlgVisScene[data-vista="bajo-mesada"] .dlg-vis-media {
+            transform: scale(1.13);
+            transform-origin: center 92%;
+            transition: transform 0.2s ease;
+        }
+
+        .dlg-vis-empty-hint {
+            flex: 1 1 auto;
+            min-height: 140px;
+            padding: 16px;
+            text-align: center;
+            font-size: 12.5px;
+            color: #72695c;
+            background: #fbf7ee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .dlg-vis-empty-hint[hidden] {
+            display: none;
+        }
+
+        /* Barra compacta de terminación */
+        .dlg-finish-bar {
+            padding: 7px 16px;
+            background: #f2ece1;
+            border-top: 1px solid rgba(120, 95, 65, .12);
+            border-bottom: 1px solid rgba(120, 95, 65, .12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .dlg-finish-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .dlg-finish-swatch {
+            width: 26px;
+            height: 26px;
+            border: 1px solid rgba(0, 0, 0, .18);
+            border-radius: 7px;
+            background-color: #e6dccd;
+            flex-shrink: 0;
+        }
+
+        /* ---- PANEL DE MELAMINAS COMPACTO (15 COLORES SIN SCROLL) ---- */
+        .dlg-mel-panel {
+            padding: 10px 16px 12px;
+            background: #fffdf9;
+            flex-shrink: 0;
+        }
+
+        .dlg-mel-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .dlg-sec-title {
+            color: #72695c;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .dlg-mel-tabs {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .dlg-mel-tabs button {
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #e6dccd;
+            background: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            color: #72695c;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .dlg-mel-tabs button.is-on {
+            background: #2a261f;
+            color: #fff;
+            border-color: #2a261f;
+        }
+
+        .dlg-mel-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 5px;
+        }
+
+        .dlg-mel-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 3px;
+            border: 1.5px solid #e6dccd;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .12s, background-color .12s;
+        }
+
+        .dlg-mel-btn:hover {
+            border-color: #8c8275;
+        }
+
+        .dlg-mel-btn.is-on {
+            border-color: #2a261f;
+            background: #faf6ee;
+            box-shadow: inset 0 0 0 1px #2a261f;
+        }
+
+        .dlg-mel-btn.is-on .dlg-mel-check {
+            display: flex;
+        }
+
+        .dlg-mel-swatch {
+            width: 100%;
+            height: 19px;
+            border-radius: 5px;
+            border: 1px solid rgba(0, 0, 0, .16);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Vetas de madera por CSS puro */
+        .dlg-mel-swatch[data-tipo="madera"],
+        .dlg-finish-swatch[data-tipo="madera"] {
+            background-image:
+                repeating-linear-gradient(
+                    92deg,
+                    rgba(38, 18, 4, 0.16) 0px,
+                    rgba(38, 18, 4, 0.16) 1.5px,
+                    transparent 1.5px,
+                    transparent 5px,
+                    rgba(255, 242, 220, 0.14) 5px,
+                    rgba(255, 242, 220, 0.14) 6.5px,
+                    transparent 6.5px,
+                    transparent 11px
+                ),
+                repeating-linear-gradient(
+                    88deg,
+                    rgba(25, 12, 2, 0.11) 0px,
+                    transparent 3px,
+                    rgba(25, 12, 2, 0.11) 7px
+                );
+        }
+
+        /* Textura mineral / granulada por CSS puro */
+        .dlg-mel-swatch[data-tipo="textura"],
+        .dlg-finish-swatch[data-tipo="textura"] {
+            background-image:
+                radial-gradient(rgba(0, 0, 0, 0.18) 0.75px, transparent 0.75px),
+                radial-gradient(rgba(255, 255, 255, 0.18) 0.75px, transparent 0.75px);
+            background-size: 5px 5px;
+            background-position: 0 0, 2.5px 2.5px;
+        }
+
+        .dlg-mel-check {
+            display: none;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #2a261f;
+            color: #fff;
+            font-size: 7.5px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dlg-mel-name {
+            font-size: 8.8px;
+            font-weight: 700;
+            color: #2a261f;
+            text-align: center;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        /* ---- COLUMNA DERECHA: MEDIDAS + FORMA + ESTRUCTURA + LÍNEA + HERRAJES + EQUIPAMIENTO ---- */
+        .dlg-right-col {
+            grid-area: rightcol;
+            padding: 16px 48px 20px 22px;
+            overflow-y: auto;
+            background: linear-gradient(160deg, #fbf6ed, #f2e8d9);
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dlg-sizes-box {
+            background: #fffdf9;
+            border: 1px solid #e6dccd;
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+
+        .size-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 7px;
+        }
+
+        .size-opt {
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .size-opt input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .size-main {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border: 1px solid #d6c8b3;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            color: #2a261f;
+            background: #fff;
+            transition: all .15s ease;
+        }
+
+        .size-opt:hover .size-main {
+            border-color: #2a261f;
+        }
+
+        .size-opt input:checked + .size-main {
+            border-color: #2a261f;
+            background: #2a261f;
+            color: #ffffff;
+        }
+
+        .dlg-cat {
+            color: #a9643c;
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        .dlg-desc {
+            margin-top: 2px;
+            color: #72695c;
+            font-size: 11.5px;
+            line-height: 1.4;
+        }
+
+        .details-subtabs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            padding: 4px;
+            background: rgba(120, 95, 65, .11);
+            border-radius: 12px;
+        }
+
+        .dtab-btn {
+            padding: 7px 6px;
+            border-radius: 9px;
+            border: 0;
+            background: transparent;
+            color: #72695c;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+
+        .dtab-btn.is-active {
+            background: #2a261f;
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(42, 38, 31, .16);
+        }
+
+        .dlg-right-col[data-dtab="forma-linea"] #estructuraBlock,
+        .dlg-right-col[data-dtab="forma-linea"] #equipamientoBlock {
+            display: none;
+        }
+
+        .dlg-right-col[data-dtab="estructura"] #formaLineaBlock,
+        .dlg-right-col[data-dtab="estructura"] #equipamientoBlock {
+            display: none;
+        }
+
+        .dlg-right-col[data-dtab="equipamiento"] #formaLineaBlock,
+        .dlg-right-col[data-dtab="equipamiento"] #estructuraBlock {
+            display: none;
+        }
+
+        /* ---- GRILLAS DE FORMA Y LÍNEA ---- */
+        .fl-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .fl-counter {
+            font-size: 10px;
+            font-weight: 700;
+            color: #72695c;
+            background: rgba(120, 95, 65, .12);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .forma-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .linea-in-estructura {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(120, 95, 65, .25);
+        }
+
+        .linea-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .fl-card {
+            background: #ffffff;
+            border: 1.5px solid #e6dccd;
+            border-radius: 13px;
+            padding: 8px 9px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-align: left;
+            gap: 5px;
+            cursor: pointer;
+            transition: border-color .15s ease, background-color .15s ease;
+            position: relative;
+        }
+
+        .fl-card:hover {
+            border-color: #8c8275;
+        }
+
+        .fl-card.is-on {
+            border-color: #2a261f;
+            background: #faf6ee;
+            box-shadow: inset 0 0 0 1px #2a261f;
+        }
+
+        .fl-check {
+            display: none;
+            position: absolute;
+            top: 7px;
+            right: 7px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #2a261f;
+            color: #fff;
+            font-size: 8.5px;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .fl-card.is-on .fl-check {
+            display: flex;
+        }
+
+        .fl-forma-vis {
+            width: 100%;
+            height: 86px;
+            border-radius: 8px;
+            background: #ffffff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border: 1px solid rgba(120, 95, 65, .12);
+        }
+
+        .fl-linea-vis {
+            width: 100%;
+            height: 155px;
+            border-radius: 8px;
+            background: #ffffff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            border: 1px solid rgba(120, 95, 65, .12);
+        }
+
+        .fl-forma-vis img,
+        .fl-linea-vis img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .fl-unknown-box {
+            width: 100%;
+            height: 100%;
+            min-height: 46px;
+            border-radius: 8px;
+            background: #f2ece1;
+            color: #72695c;
+            font-size: 16px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .forma-grid .fl-unknown-box {
+            height: 86px;
+        }
+
+        .linea-grid .fl-unknown-box {
+            height: 155px;
+        }
+
+        .fl-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #2a261f;
+            line-height: 1.2;
+        }
+
+        .fl-desc {
+            font-size: 10px;
+            color: #72695c;
+            line-height: 1.3;
+        }
+
+        .fl-manija-wrap {
+            margin-top: auto;
+            padding-top: 4px;
+            width: 100%;
+        }
+
+        .fl-manija-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #181613;
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 700;
+        }
+
+        /* Sección desplegable de manijas debajo de las líneas */
+        .linea-manijas-box {
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 13px;
+            background: #fffdf9;
+            border: 1.5px solid #2a261f;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .linea-manijas-box[hidden] {
+            display: none;
+        }
+
+        /* Grillas compactas de tarjetas (3 cols para estructura, 2 cols para herrajes y equipamiento) */
+        .estructura-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .two-col-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .equip-card {
+            background: #ffffff;
+            border: 1px solid #e6dccd;
+            border-radius: 13px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        /* Cuando se abre el detalle ("Sí" / "Gas" / "Simple"), la tarjeta ocupa todo el ancho */
+        .equip-card.is-open {
+            grid-column: 1 / -1;
+        }
+
+        .equip-sub {
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            color: #8c8275;
+            text-transform: uppercase;
+        }
+
+        .equip-q {
+            font-size: 12px;
+            font-weight: 700;
+            color: #2a261f;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            line-height: 1.25;
+        }
+
+        .q-badge {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #2a261f;
+            color: #fff;
+            font-size: 9.5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .equip-opts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .eq-btn {
+            min-width: 44px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid #d6c8b3;
+            background: #ffffff;
+            color: #2a261f;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.2;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .eq-btn:hover {
+            border-color: #2a261f;
+        }
+
+        .eq-btn.is-active {
+            background: #181613;
+            color: #ffffff;
+            border-color: #181613;
+        }
+
+        .equip-extra {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 4px;
+            padding-top: 8px;
+            border-top: 1px dashed #e6dccd;
+        }
+
+        .equip-extra[hidden] {
+            display: none;
+        }
+
+        .equip-extra label {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #2a261f;
+        }
+
+        .equip-extra input,
+        .equip-extra select {
+            width: 100%;
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid #d6c8b3;
+            background: #f3efe8;
+            font-size: 11px;
+            color: #2a261f;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .equip-extra input {
+            border-color: transparent;
+        }
+
+        .equip-extra input:focus,
+        .equip-extra select:focus {
+            border-color: #a9643c;
+            background: #fff;
+        }
+
+        .herrajes-section {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(120, 95, 65, .25);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .herrajes-section[hidden] {
+            display: none;
+        }
+
+        .hw-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            width: 100%;
+        }
+
+        .hw-opt {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 3px;
+            padding: 5px 3px;
+            border-radius: 8px;
+            border: 1.5px solid #d6c8b3;
+            background: #ffffff;
+            color: #2a261f;
+            font-size: 9px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.15;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .hw-opt:hover {
+            border-color: #2a261f;
+        }
+
+        .hw-opt.is-active {
+            background: #181613;
+            color: #ffffff;
+            border-color: #181613;
+        }
+
+        .hw-thumb {
+            width: 100%;
+            height: 26px;
+            padding: 2px 3px;
+            border-radius: 5px;
+            background: #f7f2ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(120, 95, 65, .12);
+        }
+
+        .hw-thumb svg {
+            width: 100%;
+            max-width: 38px;
+            height: 20px;
+            display: block;
+        }
+
+        .hw-opt.is-active .hw-thumb {
+            background: #2c2823;
+            border-color: rgba(255, 255, 255, .15);
+        }
+
+        /* ---- PIE DE MODAL (RESUMEN + WHATSAPP) ---- */
+        .dlg-summary {
+            grid-area: footer;
+            padding: 10px 22px;
+            border-top: 1px solid #e6dccd;
+            background: #fbf7f0;
+            color: #2a261f;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .dlg-footer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .dlg-footer-kicker {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #8c8275;
+        }
+
+        .dlg-footer-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #2a261f;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dlg-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            z-index: 20;
+            width: 32px;
+            height: 32px;
+            border: 1px solid #e6dccd;
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            color: #2a261f;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+        }
+
+        /* ---- AJUSTE FINO PARA NOTEBOOKS BAJAS (<= 780px DE ALTO) ---- */
+        @media (min-width: 901px) and (max-height: 780px) {
+            .item-dialog {
+                height: 94vh;
+                max-height: 94vh;
+            }
+            .dlg-grid {
+                max-height: 94vh;
+            }
+            .dlg-vis-scene {
+                min-height: 165px;
+                padding: 8px 12px;
+            }
+            .dlg-mel-panel {
+                padding: 8px 14px 10px;
+            }
+            .dlg-mel-swatch {
+                height: 16px;
+            }
+            .dlg-mel-btn {
+                padding: 3px 2px;
+            }
+        }
+
+        /* =================== DISEÑO MOBILE (<= 900px) =================== */
+        .mobile-tabs-bar {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .item-dialog {
+                width: 100vw;
+                max-width: 100vw;
+                height: 100dvh;
+                max-height: 100dvh;
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .dlg-grid {
+                display: flex;
+                flex-direction: column;
+                height: 100dvh;
+                max-height: 100dvh;
+                overflow-y: auto;
+                overflow-x: hidden;
+                padding-bottom: calc(82px + env(safe-area-inset-bottom));
+                background: #fbf6ed;
+            }
+
+            .dlg-left-col {
+                display: contents;
+            }
+
+            .dlg-vis-header {
+                order: 1;
+                flex: 0 0 auto;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px 48px 8px 14px;
+                gap: 7px;
+                background: #f7f2ea;
+            }
+
+            .dlg-quick-group {
+            display: flex;
+            gap: 5px;
+            flex: 1;
+            max-width: 330px;
+            margin: 0 auto;
+        }
+
+            .dlg-vis-scene {
+                order: 2;
+                flex: 0 0 auto;
+                height: clamp(145px, 23dvh, 210px);
+                min-height: 145px;
+                padding: 8px 14px;
+            }
+
+            .dlg-vis-empty-hint {
+                order: 2;
+                flex: 0 0 auto;
+                min-height: auto;
+                padding: 12px 14px;
+                flex-direction: row;
+                font-size: 11.5px;
+            }
+
+            .dlg-finish-bar {
+                order: 3;
+                flex: 0 0 auto;
+                padding: 7px 14px;
+            }
+
+            .mobile-tabs-bar {
+                order: 4;
+                position: sticky;
+                top: 0;
+                z-index: 15;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 4px;
+                padding: 8px 8px;
+                background: #efe6d8;
+                border-bottom: 1px solid rgba(120, 95, 65, .16);
+                flex: 0 0 auto;
+            }
+
+            .mob-tab-btn {
+                padding: 8px 3px;
+                border-radius: 10px;
+                border: 1px solid transparent;
+                background: rgba(255, 255, 255, .65);
+                color: #72695c;
+                font-size: 10.5px;
+                font-weight: 700;
+                text-align: center;
+                cursor: pointer;
+                transition: all .15s ease;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .mob-tab-btn.is-active {
+                background: #2a261f;
+                color: #ffffff;
+                box-shadow: 0 2px 8px rgba(42, 38, 31, .18);
+            }
+
+            .dlg-mel-panel {
+                order: 5;
+                flex: 0 0 auto;
+                overflow: visible;
+                padding: 14px 14px 10px 14px;
+                background: #fffdf9;
+                border-bottom: 1px solid rgba(120, 95, 65, .14);
+            }
+
+            .dlg-right-col {
+                order: 6;
+                flex: 0 0 auto;
+                overflow: visible;
+                padding: 14px;
+                background: transparent;
+            }
+
+            .details-subtabs {
+                display: none;
+            }
+
+            .forma-grid,
+            .linea-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .estructura-grid,
+            .two-col-cards {
+                grid-template-columns: 1fr;
+            }
+
+            /* Pestaña 1: Melaminas + Medidas genéricas en un mismo scroll continuo */
+            .dlg-grid[data-mob-tab="config"] .dlg-mel-panel {
+                display: block;
+            }
+            .dlg-grid[data-mob-tab="config"] .dlg-right-col {
+                display: flex;
+                padding-top: 12px;
+            }
+            .dlg-grid[data-mob-tab="config"] #formaLineaBlock,
+            .dlg-grid[data-mob-tab="config"] #estructuraBlock,
+            .dlg-grid[data-mob-tab="config"] #equipamientoBlock,
+            .dlg-grid[data-mob-tab="config"] .details-header-copy {
+                display: none !important;
+            }
+
+            /* Pestañas 2, 3 y 4: Solo Forma, Solo Estructura o Solo Equipamiento */
+            .dlg-grid[data-mob-tab="forma-linea"] .dlg-mel-panel,
+            .dlg-grid[data-mob-tab="forma-linea"] .dlg-sizes-box,
+            .dlg-grid[data-mob-tab="estructura"] .dlg-mel-panel,
+            .dlg-grid[data-mob-tab="equipamiento"] .dlg-mel-panel,
+            .dlg-grid[data-mob-tab="estructura"] .dlg-sizes-box,
+            .dlg-grid[data-mob-tab="equipamiento"] .dlg-sizes-box {
+                display: none !important;
+            }
+
+            .dlg-grid[data-mob-tab="forma-linea"] .dlg-right-col,
+            .dlg-grid[data-mob-tab="estructura"] .dlg-right-col,
+            .dlg-grid[data-mob-tab="equipamiento"] .dlg-right-col {
+                display: flex;
+            }
+
+            .dlg-grid[data-mob-tab="forma-linea"] #formaLineaBlock {
+                display: block !important;
+            }
+            .dlg-grid[data-mob-tab="forma-linea"] #estructuraBlock,
+            .dlg-grid[data-mob-tab="forma-linea"] #equipamientoBlock {
+                display: none !important;
+            }
+
+            .dlg-grid[data-mob-tab="estructura"] #estructuraBlock {
+                display: block !important;
+            }
+            .dlg-grid[data-mob-tab="estructura"] #formaLineaBlock,
+            .dlg-grid[data-mob-tab="estructura"] #equipamientoBlock {
+                display: none !important;
+            }
+
+            .dlg-grid[data-mob-tab="equipamiento"] #equipamientoBlock {
+                display: block !important;
+            }
+            .dlg-grid[data-mob-tab="equipamiento"] #formaLineaBlock,
+            .dlg-grid[data-mob-tab="equipamiento"] #estructuraBlock {
+                display: none !important;
+            }
+
+            .dlg-mel-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .dlg-mel-swatch {
+                height: 24px;
+            }
+
+            .dlg-summary {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 20;
+                border-radius: 18px 18px 0 0;
+                padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+                box-shadow: 0 -10px 28px rgba(24, 20, 15, .14);
+            }
+
+            .dlg-footer-info {
+                display: none;
+            }
+
+            .dlg-summary .pp-btn-wa {
+                width: 100% !important;
+                padding: 12px 16px !important;
+                font-size: 12.5px !important;
+            }
+
+            .dlg-close {
+                top: 8px;
+                right: 10px;
+                width: 30px;
+                height: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-zinc-950">
+
+    <!-- MAIN CONTAINER -->
+    <main
+        class="flex-1 flex flex-col justify-center p-4 md:px-6 md:py-3 md:h-dvh md:overflow-hidden max-w-7xl mx-auto w-full">
+
+        <!-- ================= PASO 1: PLANO SVG INTERACTIVO ================= -->
+        <section id="wizard-step-1"
+            class="flex flex-col justify-center space-y-3 md:space-y-3 md:h-full animate-fadeIn">
+            <div class="text-center max-w-2xl mx-auto space-y-1 shrink-0">
+                <h2 class="text-2xl sm:text-3xl md:text-3xl font-extrabold tracking-tight">¿Qué ambiente querés diseñar?
+                </h2>
+                <p class="text-zinc-400 text-xs sm:text-sm">Pasá el mouse para ver el nombre y hacé clic para
+                    seleccionar tu ambiente.</p>
+                <div
+                    class="md:hidden inline-flex items-center gap-2 text-xs text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 mt-2">
+                    <i class="fa-solid fa-arrows-left-right animate-pulse"></i> Deslizá lateralmente para ver toda la
+                    casa
+                </div>
+            </div>
+
+            <!-- TARJETA CONTENEDORA RESPONSIVE AL ANCHO Y ALTO DE PANTALLA -->
+            <div
+                class="w-full max-w-5xl mx-auto bg-zinc-900/80 border border-zinc-800 rounded-3xl p-3 sm:p-4 md:p-4 shadow-2xl relative backdrop-blur flex flex-col items-center">
+
+                <!-- ENVOLTORIO CON SCROLL HORIZONTAL EN MOBILE Y AJUSTE EXACTA EN DESKTOP -->
+                <div
+                    class="w-full overflow-x-auto md:overflow-visible custom-scrollbar pb-2 md:pb-0 flex md:justify-center">
+                    <div class="min-w-[900px] md:min-w-0 md:w-auto">
+                        <div id="house-container"
+                            class="relative w-full md:w-auto md:h-[calc(100dvh-215px)] md:max-h-[480px] aspect-[1024/480] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800/80 select-none mx-auto">
+
+                            <!-- TOOLTIP FLOTANTE DE HOVER -->
+                            <div id="room-tooltip"
+                                class="absolute bg-zinc-900/95 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-700 shadow-xl backdrop-blur">
+                                <span id="tooltip-text">AMBIENTE</span>
+                            </div>
+
+                            <!-- IMAGEN LOCAL DE LA CASA -->
+                            <img src="images/casa.png" alt="Casa en corte"
+                                class="w-full h-full object-contain block opacity-80 filter contrast-110">
+
+                            <!-- CAPA SVG INTERACTIVA (1024x480) -->
+                            <svg viewBox="0 0 1024 480" class="absolute inset-0 w-full h-full pointer-events-auto">
+                                <polygon id="poly-estudio" onmousemove="showTooltip(event, 'Estudio')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('estudio')"
+                                    points="345,80 635,80 635,210 345,210" class="room-poly" />
+                                <polygon id="poly-quincho" onmousemove="showTooltip(event, 'Quincho')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('quincho')"
+                                    points="635,90 835,90 835,205 635,205" class="room-poly" />
+                                <polygon id="poly-sala de estar" onmousemove="showTooltip(event, 'Sala de Estar')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('sala de estar')"
+                                    points="76,180 295,180 295,320 76,320" class="room-poly" />
+                                <polygon id="poly-comedor" onmousemove="showTooltip(event, 'Comedor')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('comedor')"
+                                    points="515,215 645,215 645,315 515,315" class="room-poly" />
+                                <polygon id="poly-baño" onmousemove="showTooltip(event, 'Baño')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('baño')"
+                                    points="645,220 885,220 885,315 645,315" class="room-poly" />
+                                <polygon id="poly-dormitorio" onmousemove="showTooltip(event, 'Dormitorio')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('dormitorio')"
+                                    points="75,325 255,325 255,455 75,455" class="room-poly" />
+                                <polygon id="poly-recibidor" onmousemove="showTooltip(event, 'Recibidor')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('recibidor')"
+                                    points="260,325 340,325 340,455 260,455" class="room-poly" />
+                                <polygon id="poly-cocina" onmousemove="showTooltip(event, 'Cocina')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('cocina')"
+                                    points="350,325 510,325 510,455 350,455" class="room-poly" />
+                                <polygon id="poly-garaje" onmousemove="showTooltip(event, 'Garaje')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('garaje')"
+                                    points="515,325 620,325 620,455 515,455" class="room-poly" />
+                                <polygon id="poly-lavadero" onmousemove="showTooltip(event, 'Lavandería')"
+                                    onmouseleave="hideTooltip()" onclick="toggleRoom('lavadero')"
+                                    points="620,325 800,325 800,455 620,455" class="room-poly" />
+                            </svg>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BARRA NAVEGACIÓN INFERIOR (FUERA DEL SCROLL HORIZONTAL, SIEMPRE VISIBLE) -->
+                <div
+                    class="w-full mt-3 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 px-1 shrink-0">
+                    <span id="selected-room-text" class="text-xs text-zinc-400 text-center sm:text-left">Hacé clic sobre
+                        cualquier ambiente para seleccionarlo</span>
+                    <button id="btn-next-step" onclick="proceedToStep2()" disabled
+                        class="w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-zinc-800 text-zinc-500 font-bold text-xs cursor-not-allowed transition flex items-center gap-2">
+                        Abrir Configurador & Modal <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =================== MODAL / TARJETA DE MUEBLE — 3 COLUMNAS =================== -->
+    <dialog class="item-dialog" id="itemDialog" aria-label="Configurador de mueble">
+        <button class="dlg-close" type="button" id="dlgClose" aria-label="Cerrar"><i
+                class="fa-solid fa-xmark"></i></button>
+
+        <div class="dlg-grid" id="dlgGrid" data-mob-tab="config">
+
+            <!-- COLUMNA IZQUIERDA: VISTA PREVIA GRANDE + TERMINACIÓN + MELAMINAS SIN SCROLL -->
+            <div class="dlg-left-col">
+                <div class="dlg-vis-header">
+                    <span class="dlg-vis-title">Vista previa</span>
+                    <div class="dlg-quick-group">
+                        <button type="button" class="dlg-quick-btn is-on" data-mueble="bajo-mesada"
+                            onclick="switchQuickMueble('bajo-mesada')">Bajo mesada</button>
+                        <button type="button" class="dlg-quick-btn" data-mueble="alacena"
+                            onclick="switchQuickMueble('alacena')">Alacena</button>
+                        <button type="button" class="dlg-quick-btn" data-mueble="modular"
+                            onclick="switchQuickMueble('modular')">Modular</button>
+                    </div>
+                </div>
+
+                <!-- Mensaje cuando no hay melamina seleccionada -->
+                <div class="dlg-vis-empty-hint" id="dlgVisHint">
+                    <i class="fa-solid fa-swatchbook" style="color: #a9643c; font-size: 18px;"></i>
+                    <span>Elegí un color de melamina abajo para ver el mueble</span>
+                </div>
+
+                <!-- Foto protagonista del mueble -->
+                <div class="dlg-vis-scene is-collapsed" id="dlgVisScene">
+                    <img id="dlgVisImg" src="images/bajo-mesada/blanco-puro.webp" alt="Vista previa del mueble"
+                        class="dlg-vis-media">
+                </div>
+
+                <!-- Cartel compacto de terminación -->
+                <div class="dlg-finish-bar">
+                    <div class="dlg-finish-box">
+                        <span class="dlg-finish-swatch" id="dlgSwatch" aria-hidden="true"></span>
+                        <div style="display: flex; align-items: baseline; gap: 8px; color: #2a261f;">
+                            <span
+                                style="font-size: 9.5px; color: #72695c; text-transform: uppercase; font-weight: 800; letter-spacing: .08em;">Terminación:</span>
+                            <strong id="dlgMelName" style="font-size: 12.5px;">Sin seleccionar</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Barra de pestañas para celulares (<= 900px) -->
+                <div class="mobile-tabs-bar" id="mobileTabsBar" role="tablist">
+                    <button type="button" class="mob-tab-btn is-active" data-tab="config"
+                        onclick="switchMobileTab('config')">1. Color</button>
+                    <button type="button" class="mob-tab-btn" data-tab="forma-linea"
+                        onclick="switchMobileTab('forma-linea')">2. Forma</button>
+                    <button type="button" class="mob-tab-btn" data-tab="estructura"
+                        onclick="switchMobileTab('estructura')">3. Estructura</button>
+                    <button type="button" class="mob-tab-btn" data-tab="equipamiento"
+                        onclick="switchMobileTab('equipamiento')">4. Equipos</button>
+                </div>
+
+                <!-- Grilla compacta de 15 melaminas (5x3 sin scroll) -->
+                <div class="dlg-mel-panel">
+                    <div class="dlg-mel-top">
+                        <span class="dlg-sec-title">Elegí la melamina</span>
+                        <div class="dlg-mel-tabs" id="dlgMelTabs"></div>
+                    </div>
+                    <div class="dlg-mel-grid" id="dlgMelGrid"></div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: MEDIDAS + ESTRUCTURA + HERRAJES + EQUIPAMIENTO -->
+            <div class="dlg-right-col custom-scrollbar" id="dlgDetailsCol" data-dtab="estructura">
+
+                <!-- Medidas genéricas en píldoras -->
+                <div class="dlg-sizes-box">
+                    <span class="dlg-sec-title">Elegí una medida genérica</span>
+                    <div class="size-list" id="dlgSizes"></div>
+                </div>
+
+                <div class="details-header-copy">
+                    <span class="dlg-cat">ANTES DE COTIZAR</span>
+                    <h3
+                        style="font-family: 'Fraunces', serif; font-size: 1.25rem; line-height: 1.15; color: #2a261f; margin-top: 2px;">
+                        Contanos cómo es tu mueble</h3>
+                    <p class="dlg-desc">Respondé estas preguntas cortas. Al elegir una opción se desbloquean los
+                        detalles.</p>
+                </div>
+
+                <!-- Sub-pestañas en desktop/notebook -->
+                <div class="details-subtabs" id="detailsTabsBar">
+                    <button type="button" class="dtab-btn is-active" data-dtab="forma-linea"
+                        onclick="switchDetailsTab('forma-linea')">Forma</button>
+                    <button type="button" class="dtab-btn" data-dtab="estructura"
+                        onclick="switchDetailsTab('estructura')">Estructura y Herrajes</button>
+                    <button type="button" class="dtab-btn" data-dtab="equipamiento"
+                        onclick="switchDetailsTab('equipamiento')">Equipamiento</button>
+                </div>
+
+                <!-- BLOQUE 0: FORMA Y LÍNEA -->
+                <div id="formaLineaBlock">
+                    <div class="fl-section-head">
+                        <span class="dlg-sec-title">¿Qué forma tiene o te gustaría que tenga?</span>
+                    </div>
+                    <div class="forma-grid" id="dlgFormaGrid"></div>
+                </div>
+
+                <!-- BLOQUE 1: ESTRUCTURA + LÍNEA + HERRAJES -->
+                <div id="estructuraBlock">
+                    <div class="estructura-grid" id="estructuraContainer">
+                        <!-- 1. Cajones -->
+                        <div class="equip-card">
+                            <div class="equip-q"><span class="q-badge">1</span> ¿Lleva cajones?</div>
+                            <div class="equip-opts" data-group="cajones">
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, true)">Sí</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, false)">No</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Cantidad de cajones</label>
+                                <input type="number" min="1" max="20" placeholder="Ej: 3">
+                                <label>Medidas o detalles</label>
+                                <input type="text" placeholder="Ej: Con correderas telescópicas (opcional)">
+                            </div>
+                        </div>
+
+                        <!-- 2. Puertas -->
+                        <div class="equip-card">
+                            <div class="equip-q"><span class="q-badge">2</span> ¿Lleva puertas?</div>
+                            <div class="equip-opts" data-group="puertas">
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, true)">Sí</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, false)">No</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Cantidad de puertas</label>
+                                <input type="number" min="1" max="20" placeholder="Ej: 2">
+                                <label>Tipo o detalles</label>
+                                <input type="text" placeholder="Ej: Abrir / Corredizas / Rebatibles (opcional)">
+                            </div>
+                        </div>
+
+                        <!-- 3. Espacios vacíos -->
+                        <div class="equip-card">
+                            <div class="equip-q"><span class="q-badge">3</span> ¿Espacios vacíos?</div>
+                            <div class="equip-opts" data-group="vacios">
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, true)">Sí</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, false)">No</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Cantidad de espacios / nichos</label>
+                                <input type="number" min="1" max="20" placeholder="Ej: 2">
+                                <label>Medidas o ubicación</label>
+                                <input type="text" placeholder="Ej: 40 × 35 cm en el centro (opcional)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LÍNEA DE PUERTAS / FRENTES -->
+                    <div class="linea-in-estructura">
+                        <div class="fl-section-head">
+                            <span class="dlg-sec-title">¿Qué línea te gusta?</span>
+                            <span class="fl-counter" id="dlgLineaCounter">0 / 2 elegidas</span>
+                        </div>
+                        <p class="dlg-desc" style="margin-bottom: 8px;">Podés elegir hasta 2 si querés combinarlas. Cada
+                            línea se distingue por cómo abre la puerta.</p>
+                        <div class="linea-grid" id="dlgLineaGrid"></div>
+                        <!-- Se despliega al elegir Colonia, Versalles o Supreme -->
+                        <div id="lineaManijasSection" class="linea-manijas-box" hidden>
+                            <div class="fl-section-head" style="margin-bottom: 0;">
+                                <span class="dlg-sec-title">Elegí la manija para <span id="lineaManijasTarget" style="color: #a9643c;">tu línea</span></span>
+                            </div>
+                            <p class="dlg-desc" style="margin-top: 0;">Seleccioná el modelo de manija que querés combinar con estas puertas.</p>
+                            <div id="lineaManijasGrid"></div>
+                        </div>
+                    </div>
+
+                    <!-- HERRAJES (Se desbloquea si Cajones = Sí, Puertas = Sí o Línea con manija) -->
+                    <div id="herrajesContainer" class="herrajes-section" hidden>
+                        <div>
+                            <span class="dlg-cat">HERRAJES</span>
+                            <p class="dlg-desc">Elegí los herrajes y el color para tus cajones o puertas.</p>
+                        </div>
+
+                        <div class="two-col-cards">
+                            <div class="equip-card">
+                                <span class="equip-sub">COLOR DE HERRAJES / DETALLES</span>
+                                <div class="equip-q">Color</div>
+                                <div class="equip-extra" style="border-top: 0; padding-top: 0; margin-top: 0;">
+                                    <select id="herrajeColorSelect" onchange="updateQuoteSummary()">
+                                        <option value="">Seleccionar color de melamina...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="equip-card" data-hw-group="Manijas">
+                                <span class="equip-sub">MANIJAS</span>
+                                <div class="equip-q">Tipo de manija</div>
+                                <div class="hw-grid">
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <rect x="6" y="14" width="52" height="4" rx="2" fill="#a9643c" />
+                                                <rect x="14" y="18" width="4" height="7" fill="#72695c" />
+                                                <rect x="46" y="18" width="4" height="7" fill="#72695c" />
+                                            </svg>
+                                        </span>
+                                        <span>Barral</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <path d="M8 10 H56 V14 H48 L44 21 H20 L16 14 H8 Z" fill="#8c8275" />
+                                            </svg>
+                                        </span>
+                                        <span>Perfil J</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <circle cx="32" cy="14" r="7" fill="#a9643c" />
+                                                <rect x="30" y="21" width="4" height="5" fill="#72695c" />
+                                            </svg>
+                                        </span>
+                                        <span>Botón / Push</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="equip-card" id="hwBisagrasCard" data-hw-group="Bisagras">
+                                <span class="equip-sub">BISAGRAS</span>
+                                <div class="equip-q">Tipo de bisagra</div>
+                                <div class="hw-grid">
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <circle cx="18" cy="16" r="7" fill="#8c8275" />
+                                                <rect x="24" y="13" width="28" height="6" rx="2" fill="#b5aca0" />
+                                            </svg>
+                                        </span>
+                                        <span>Cazoleta común</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <circle cx="18" cy="16" r="7" fill="#a9643c" />
+                                                <rect x="24" y="12" width="28" height="8" rx="3" fill="#c98a63" />
+                                                <line x1="34" y1="12" x2="34" y2="20" stroke="#fff"
+                                                    stroke-width="1.5" />
+                                            </svg>
+                                        </span>
+                                        <span>Cierre suave</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <rect x="12" y="10" width="16" height="12" rx="2" fill="#8c8275" />
+                                                <rect x="36" y="10" width="16" height="12" rx="2" fill="#8c8275" />
+                                                <rect x="30" y="8" width="4" height="16" rx="1" fill="#a9643c" />
+                                            </svg>
+                                        </span>
+                                        <span>Libro / 180°</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="equip-card" id="hwCorrederasCard" data-hw-group="Correderas">
+                                <span class="equip-sub">CORREDERAS</span>
+                                <div class="equip-q">Tipo de corredera</div>
+                                <div class="hw-grid">
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <rect x="8" y="13" width="48" height="6" rx="1" fill="#b5aca0" />
+                                                <circle cx="14" cy="16" r="3" fill="#72695c" />
+                                                <circle cx="50" cy="16" r="3" fill="#72695c" />
+                                            </svg>
+                                        </span>
+                                        <span>Común Z</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <rect x="8" y="11" width="48" height="10" rx="2" fill="#8c8275" />
+                                                <rect x="14" y="14" width="36" height="4" rx="1" fill="#e6dccd" />
+                                                <circle cx="22" cy="16" r="1.3" fill="#2a261f" />
+                                                <circle cx="32" cy="16" r="1.3" fill="#2a261f" />
+                                                <circle cx="42" cy="16" r="1.3" fill="#2a261f" />
+                                            </svg>
+                                        </span>
+                                        <span>Telescópica</span>
+                                    </button>
+                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
+                                        <span class="hw-thumb">
+                                            <svg viewBox="0 0 64 32" width="54" height="28">
+                                                <rect x="8" y="12" width="48" height="8" rx="2" fill="#a9643c" />
+                                                <path d="M16 16 H48" stroke="#fff" stroke-width="2"
+                                                    stroke-dasharray="4 3" />
+                                            </svg>
+                                        </span>
+                                        <span>Oculta suave</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BLOQUE 2: EQUIPAMIENTO EN 2 COLUMNAS -->
+                <div id="equipamientoBlock">
+                    <p class="dlg-desc" style="margin-bottom: 10px;">Los muebles se diseñan alrededor de tus equipos. Si
+                        todavía no los compraste, contanos qué tenés pensado.</p>
+
+                    <div class="two-col-cards" id="equipamientoContainer">
+                        <div class="equip-card">
+                            <span class="equip-sub">CAMPANA O EXTRACTOR</span>
+                            <div class="equip-q">¿Lleva campana o extractor?</div>
+                            <div class="equip-opts" data-group="campana">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Isla</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Pared</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No
+                                    lleva</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">HORNO</span>
+                            <div class="equip-q">Horno: ¿qué tipo?</div>
+                            <div class="equip-opts" data-group="horno">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Gas</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Eléctrico</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No lo
+                                    tengo
+                                    aún</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">ANAFE</span>
+                            <div class="equip-q">Anafe: ¿qué tipo?</div>
+                            <div class="equip-opts" data-group="anafe">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Gas</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Eléctrico</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No lo
+                                    tengo
+                                    aún</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">MICROONDAS</span>
+                            <div class="equip-q">¿Lleva microondas?</div>
+                            <div class="equip-opts" data-group="microondas">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Lleva</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No
+                                    lleva</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">BACHA</span>
+                            <div class="equip-q">Bacha: ¿qué tipo?</div>
+                            <div class="equip-opts" data-group="bacha">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Simple</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Doble</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No lo
+                                    tengo
+                                    aún</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">HELADERA</span>
+                            <div class="equip-q">Heladera: ¿qué tipo?</div>
+                            <div class="equip-opts" data-group="heladera">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Simple</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Doble</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No lo
+                                    tengo
+                                    aún</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">CAVA</span>
+                            <div class="equip-q">¿Lleva cava?</div>
+                            <div class="equip-opts" data-group="cava">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Simple</button>
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Doble</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No
+                                    lleva</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+
+                        <div class="equip-card">
+                            <span class="equip-sub">LAVAVAJILLAS</span>
+                            <div class="equip-q">¿Lleva lavavajillas?</div>
+                            <div class="equip-opts" data-group="lavavajillas">
+                                <button type="button" class="eq-btn"
+                                    onclick="selectEquipOption(this, true)">Lleva</button>
+                                <button type="button" class="eq-btn" onclick="selectEquipOption(this, false)">No
+                                    lleva</button>
+                            </div>
+                            <div class="equip-extra" hidden>
+                                <label>Medidas</label>
+                                <input type="text" placeholder="Ancho × alto × prof. en cm (si las sabés)">
+                                <label>Marca y modelo</label>
+                                <input type="text" placeholder="Opcional">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PIE COMPLETO: RESUMEN EN VIVO + BOTÓN WHATSAPP -->
+            <div class="dlg-summary">
+                <div class="dlg-footer-info">
+                    <span class="dlg-footer-kicker">Tu selección actual</span>
+                    <span class="dlg-footer-text" id="dlgFooterSummary">—</span>
+                </div>
+                <a class="pp-btn-wa inline-flex items-center gap-2 justify-center px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shadow-lg text-decoration-none shrink-0"
+                    id="dlgWa" href="#" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Pedir presupuesto por WhatsApp
+                </a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- SCRIPT JS -->
+    <script>
+        let state = { currentStep: 1, selectedRoom: null };
+
+        // FUNCIONES DE TOOLTIP (HOVER)
+        function showTooltip(event, roomName) {
+            const tooltip = document.getElementById('room-tooltip');
+            const text = document.getElementById('tooltip-text');
+            const container = document.getElementById('house-container');
+
+            text.innerText = roomName.toUpperCase();
+            tooltip.style.opacity = '1';
+
+            const rect = container.getBoundingClientRect();
+            const x = event.clientX - rect.left + 15;
+            const y = event.clientY - rect.top - 35;
+
+            tooltip.style.left = `${x}px`;
+            tooltip.style.top = `${y}px`;
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('room-tooltip');
+            if (tooltip) tooltip.style.opacity = '0';
+        }
+
+        // ===== Fotos de la vista previa central =====
+        const MUEBLE_FOTOS = {
+            'bajo-mesada': {
+                src: 'images/bajo-mesada/blanco-puro.webp',
+                fallback: 'images/bajo-mesada/blanco-puro.webp'
+            },
+            'alacena': {
+                src: 'images/alacena/blanco-puro.webp',
+                fallback: 'images/alacena/blanco-puro.webp'
+            },
+            'modular': {
+                src: 'images/modular/blanco-puro.webp',
+                fallback: 'images/modular/blanco-puro.webp'
+            }
+        };
+        const CAT_A_QUICK = { cocina: 'bajo-mesada' };
+
+        function applyFoto(src, fallback) {
+            const img = document.getElementById('dlgVisImg');
+            if (!img) return;
+            img.onerror = function () {
+                if (this.dataset.fbUsada === '1') return;
+                this.dataset.fbUsada = '1';
+                this.src = fallback;
+            };
+            img.dataset.fbUsada = '0';
+            if (img.getAttribute('src') !== src) img.src = src;
+            img.alt = 'Vista previa del mueble';
+        }
+
+        function setPreviewFoto(key) {
+            const cfg = MUEBLE_FOTOS[key];
+            if (!cfg) return;
+
+            modalState.vistaActiva = key;
+            const scene = document.getElementById('dlgVisScene');
+            if (scene) scene.dataset.vista = key;
+
+            const colorElegido = getMelaminaActual();
+            const melObj = MELAMINAS.find(m => m.n === colorElegido);
+            const fotoColor = melObj ? `images/${key}/${melObj.slug}.webp` : null;
+
+            applyFoto(fotoColor || cfg.src, cfg.fallback);
+
+            document.querySelectorAll('.dlg-quick-btn').forEach(b =>
+                b.classList.toggle('is-on', b.dataset.mueble === key)
+            );
+        }
+
+        function switchQuickMueble(key) {
+            setPreviewFoto(key);
+            renderModalMelaminas();
+            togglePreviewVisibility();
+            updateQuoteSummary();
+        }
+
+        function toggleRoom(room) {
+            const isAlreadySelected = state.selectedRoom === room;
+
+            document.querySelectorAll('.room-poly').forEach(poly => {
+                poly.classList.remove('selected');
+            });
+
+            if (isAlreadySelected) {
+                state.selectedRoom = null;
+                document.getElementById('selected-room-text').innerText = "Hacé clic sobre cualquier ambiente para seleccionarlo";
+                const btn = document.getElementById('btn-next-step');
+                btn.disabled = true;
+                btn.className = "w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-zinc-800 text-zinc-500 font-bold text-xs cursor-not-allowed transition flex items-center gap-2";
+            } else {
+                state.selectedRoom = room;
+                const activePoly = document.getElementById(`poly-${room}`);
+                if (activePoly) {
+                    activePoly.classList.add('selected');
+                }
+
+                document.getElementById('selected-room-text').innerHTML = `Ambiente seleccionado: <strong class="text-amber-400 uppercase">${room}</strong>`;
+                const btn = document.getElementById('btn-next-step');
+                btn.disabled = false;
+                btn.className = "w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs hover:bg-amber-400 transition shadow-lg shadow-amber-500/20 flex items-center gap-2 cursor-pointer";
+            }
+        }
+
+        const ROOM_TO_ITEM = {
+            'cocina': 'bm-2p',
+            'sala de estar': 'rack-120',
+            'dormitorio': 'placard-2p',
+            'baño': 'vanitory-80',
+            'comedor': 'aparador',
+            'estudio': 'escritorio-120',
+            'quincho': 'isla-cocina',
+            'recibidor': 'recibidor',
+            'garaje': 'zapatero',
+            'lavadero': 'lavanderia',
+            'lavandería': 'lavanderia'
+        };
+
+        function proceedToStep2() {
+            if (!state.selectedRoom) return;
+            const itemId = ROOM_TO_ITEM[state.selectedRoom] || 'bm-2p';
+            openDialog(itemId);
+        }
+
+        // ================= CATALOGO Y MOTOR DEL MODAL =================
+        const MELAMINAS = [
+            { n: 'Blanco Puro', slug: 'blanco-puro', code: 'BL-01', c: '#f4f1ea', t: 'lisa' },
+            { n: 'Blanco Perlado', slug: 'blanco-perlado', code: 'BL-02', c: '#ece6da', t: 'lisa' },
+            { n: 'Gris Perla', slug: 'gris-perla', code: 'GR-01', c: '#c7c3ba', t: 'lisa' },
+            { n: 'Gris Oxford', slug: 'gris-oxford', code: 'GR-02', c: '#55565a', t: 'lisa' },
+            { n: 'Arena', slug: 'arena', code: 'AR-01', c: '#d9c7a3', t: 'lisa' },
+            { n: 'Negro Mate', slug: 'negro-mate', code: 'NG-01', c: '#201d1b', t: 'lisa' },
+            { n: 'Fresno Claro', slug: 'fresno-claro', code: 'FR-01', c: '#cdb48c', t: 'madera' },
+            { n: 'Roble Natural', slug: 'roble-natural', code: 'RO-01', c: '#b98c5c', t: 'madera' },
+            { n: 'Cedro', slug: 'cedro', code: 'CE-01', c: '#a9683f', t: 'madera' },
+            { n: 'Nogal', slug: 'nogal', code: 'NO-01', c: '#5c3a21', t: 'madera' },
+            { n: 'Wengue', slug: 'wengue', code: 'WE-01', c: '#2e211a', t: 'madera' },
+            { n: 'Cemento', slug: 'cemento', code: 'CM-01', c: '#9b968d', t: 'textura' },
+            { n: 'Óxido', slug: 'oxido', code: 'OX-01', c: '#9c4f33', t: 'textura' },
+            { n: 'Verde Oliva', slug: 'verde-oliva', code: 'VO-01', c: '#6b6b45', t: 'textura' },
+            { n: 'Azul Petróleo', slug: 'azul-petroleo', code: 'AZ-01', c: '#30535a', t: 'textura' }
+        ];
+
+        const CATALOGO = [
+            { id: 'bm-2p', nombre: 'Bajo mesada', categoria: 'cocina', medidas: ['1,20 × 0,85 m', '1,40 × 0,85 m', '1,60 × 0,85 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'rack-120', nombre: 'Rack de TV', categoria: 'living', medidas: ['1,20 × 0,45 m', '1,50 × 0,45 m', '1,80 × 0,45 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'placard-2p', nombre: 'Placard', categoria: 'dormitorio', medidas: ['1,00 × 2,20 m', '1,20 × 2,20 m', '1,50 × 2,20 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'vanitory-80', nombre: 'Vanitory', categoria: 'bano', medidas: ['0,80 × 0,85 m', '1,00 × 0,85 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'escritorio-120', nombre: 'Escritorio', categoria: 'escritorio', medidas: ['1,20 × 0,75 m', '1,40 × 0,75 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'aparador', nombre: 'Aparador / vajillero', categoria: 'comedor', medidas: ['1,20 × 0,85 m', '1,50 × 0,85 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'isla-cocina', nombre: 'Isla de cocina', categoria: 'cocina', medidas: ['1,20 × 0,90 m', '1,50 × 0,90 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'recibidor', nombre: 'Recibidor / zaguán', categoria: 'living', medidas: ['0,80 × 0,85 m', '1,00 × 0,85 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'zapatero', nombre: 'Zapatero', categoria: 'organizacion', medidas: ['0,80 × 1,00 m', '1,00 × 1,00 m', 'No sé, quiero que me asesoren.'] },
+            { id: 'lavanderia', nombre: 'Mueble de lavandería', categoria: 'organizacion', medidas: ['0,80 × 2,00 m', '1,00 × 2,00 m', 'No sé, quiero que me asesoren.'] }
+        ];
+
+        const FORMAS_MUEBLE = [
+            { id: 'lineal', nombre: 'Lineal', desc: 'Todo sobre una pared' },
+            { id: 'en-l', nombre: 'En L', desc: 'Dos paredes en esquina' },
+            { id: 'lineal-doble', nombre: 'Lineal doble', desc: 'Dos paredes enfrentadas' },
+            { id: 'en-bloques', nombre: 'En bloques', desc: 'Con isla o península' },
+            { id: 'en-u', nombre: 'En U', desc: 'Tres paredes' },
+            { id: 'no-se', nombre: 'No sé', desc: 'Que me asesoren', unknown: true }
+        ];
+        const LINEAS_MUEBLE = [
+            { id: 'minoru-plus', nombre: 'Minoru Plus', desc: 'Puerta plana. Abre por el corte en L del gabinete con perfil de aluminio, también en alacenas.' },
+            { id: 'vector', nombre: 'Vector', desc: 'Puerta plana. Abre por el corte en L del gabinete. En alacenas la puerta es más larga y abre por esa diferencia.' },
+            { id: 'neutra', nombre: 'Neutra', desc: 'Perfil manija embutido en la puerta · Melamina' },
+            { id: 'neutra-pvc', nombre: 'Neutra PVC', desc: 'Abre por el calado de la puerta · PVC' },
+            { id: 'colonia', nombre: 'Colonia', desc: 'Molduras y manija a elección · PVC', requiereManija: true },
+            { id: 'versalles', nombre: 'Versalles', desc: 'Molduras en relieve y manija a elección · PVC', requiereManija: true },
+            { id: 'supreme', nombre: 'Supreme', desc: 'Puerta lisa con manija a elección · Melamina', requiereManija: true },
+            { id: 'zen', nombre: 'Zen', desc: 'Perfil manija incorporado arriba de la puerta · Melamina o PVC' },
+            { id: 'neo', nombre: 'Neo', desc: 'Perfil manija incorporado · Melamina' },
+            { id: 'no-se', nombre: 'No sé', desc: 'Que me asesoren', unknown: true }
+        ];
+
+        let modalState = {
+            muebleId: null,
+            medidaIdx: 0,
+            vistaActiva: 'bajo-mesada',
+            melaminaPorVista: {
+                'bajo-mesada': null,
+                'alacena': null,
+                'modular': null
+            },
+            dlgMelTab: 'lisa',
+            forma: null,
+            lineas: []
+        };
+
+        function getMelaminaActual() {
+            return modalState.melaminaPorVista[modalState.vistaActiva] || null;
+        }
+
+        function togglePreviewVisibility() {
+            const scene = document.getElementById('dlgVisScene');
+            const hint = document.getElementById('dlgVisHint');
+            const hasMel = Boolean(getMelaminaActual());
+
+            if (scene) scene.classList.toggle('is-collapsed', !hasMel);
+            if (hint) {
+                if (hasMel) {
+                    hint.setAttribute('hidden', '');
+                } else {
+                    hint.removeAttribute('hidden');
+                }
+            }
+        }
+
+        function updateModalVisualizer() {
+            const item = CATALOGO.find(i => i.id === modalState.muebleId);
+            if (!item) return;
+            const key = CAT_A_QUICK[item.categoria];
+            if (key) {
+                setPreviewFoto(key);
+            } else {
+                setPreviewFoto('bajo-mesada');
+                document.querySelectorAll('.dlg-quick-btn').forEach(b => b.classList.remove('is-on'));
+            }
+            togglePreviewVisibility();
+        }
+
+        const TAB_LABEL = { lisa: 'Lisas', madera: 'Maderadas', textura: 'Texturadas', Todas: 'Todas' };
+
+        function renderModalMelTabs() {
+            const tabsEl = document.getElementById('dlgMelTabs');
+            if (!tabsEl) return;
+            tabsEl.innerHTML = Object.keys(TAB_LABEL).map(k =>
+                `<button data-meltab="${k}" type="button" class="${k === modalState.dlgMelTab ? 'is-on' : ''}">${TAB_LABEL[k]}</button>`
+            ).join('');
+        }
+
+        function renderModalMelaminas() {
+            const grid = document.getElementById('dlgMelGrid');
+            if (!grid) return;
+            const actual = getMelaminaActual();
+            const list = MELAMINAS.filter(m => modalState.dlgMelTab === 'Todas' || m.t === modalState.dlgMelTab);
+            grid.innerHTML = list.map(m => `
+                <button class="dlg-mel-btn ${m.n === actual ? 'is-on' : ''}" data-mel="${m.n}" title="${m.n}" type="button">
+                    <span class="dlg-mel-swatch" data-tipo="${m.t}" style="background-color:${m.c};">
+                        <span class="dlg-mel-check"><i class="fa-solid fa-check"></i></span>
+                    </span>
+                    <span class="dlg-mel-name">${m.n}</span>
+                </button>
+            `).join('');
+        }
+
+        document.getElementById('dlgMelGrid')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.dlg-mel-btn');
+            if (!btn) return;
+
+            const vista = modalState.vistaActiva;
+            if (modalState.melaminaPorVista[vista] === btn.dataset.mel) {
+                modalState.melaminaPorVista[vista] = null;
+            } else {
+                modalState.melaminaPorVista[vista] = btn.dataset.mel;
+            }
+
+            setPreviewFoto(vista);
+            renderModalMelaminas();
+            togglePreviewVisibility();
+            updateQuoteSummary();
+        });
+
+        document.getElementById('dlgMelTabs')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-meltab]');
+            if (!btn) return;
+            modalState.dlgMelTab = btn.dataset.meltab;
+            renderModalMelTabs();
+            renderModalMelaminas();
+        });
+
+        function populateHerrajeColors() {
+            const sel = document.getElementById('herrajeColorSelect');
+            if (!sel || sel.options.length > 1) return;
+            MELAMINAS.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.n;
+                opt.textContent = m.n;
+                sel.appendChild(opt);
+            });
+        }
+
+        function resetEquipCards() {
+            populateHerrajeColors();
+            document.querySelectorAll('.dlg-right-col .equip-card').forEach(card => {
+                card.classList.remove('is-open');
+                card.querySelectorAll('.eq-btn, .hw-opt').forEach(b => b.classList.remove('is-active'));
+                const extra = card.querySelector('.equip-extra');
+                if (extra && !card.closest('#herrajesContainer')) {
+                    extra.setAttribute('hidden', '');
+                    extra.querySelectorAll('input').forEach(inp => inp.value = '');
+                }
+            });
+            const sel = document.getElementById('herrajeColorSelect');
+            if (sel) sel.value = '';
+            const herrajesSec = document.getElementById('herrajesContainer');
+            if (herrajesSec) herrajesSec.setAttribute('hidden', '');
+        }
+
+        function updateHerrajesVisibility() {
+            const cajonesYes = document.querySelector('#estructuraContainer .equip-opts[data-group="cajones"] .eq-btn.is-active')?.textContent.trim() === 'Sí';
+            const puertasYes = document.querySelector('#estructuraContainer .equip-opts[data-group="puertas"] .eq-btn.is-active')?.textContent.trim() === 'Sí';
+            const lineaConManija = modalState.lineas.some(id => LINEAS_MUEBLE.find(l => l.id === id)?.requiereManija);
+            const herrajesSec = document.getElementById('herrajesContainer');
+            const bisagrasCard = document.getElementById('hwBisagrasCard');
+            const correderasCard = document.getElementById('hwCorrederasCard');
+            if (!herrajesSec) return;
+
+            if (cajonesYes || puertasYes || lineaConManija) {
+                herrajesSec.removeAttribute('hidden');
+                if (bisagrasCard) bisagrasCard.hidden = !puertasYes;
+                if (correderasCard) correderasCard.hidden = !cajonesYes;
+            } else {
+                herrajesSec.setAttribute('hidden', '');
+            }
+        }
+
+        function switchDetailsTab(tabName) {
+            const detailsCol = document.getElementById('dlgDetailsCol');
+            if (detailsCol) {
+                detailsCol.dataset.dtab = tabName;
+                detailsCol.scrollTop = 0;
+            }
+            document.querySelectorAll('.dtab-btn').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.dtab === tabName);
+            });
+        }
+
+        function switchMobileTab(tabName) {
+            const grid = document.getElementById('dlgGrid');
+            if (grid) {
+                grid.dataset.mobTab = tabName;
+                grid.scrollTop = 0;
+            }
+            document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.tab === tabName);
+            });
+            if (tabName === 'forma-linea' || tabName === 'estructura' || tabName === 'equipamiento') {
+                switchDetailsTab(tabName);
+            }
+            const melCol = document.querySelector('.dlg-mel-panel');
+            const detailsCol = document.querySelector('.dlg-right-col');
+            if (melCol) melCol.scrollTop = 0;
+            if (detailsCol) detailsCol.scrollTop = 0;
+        }
+
+        function selectHwOption(btn) {
+            const card = btn.closest('.equip-card');
+            if (!card) return;
+            const wasActive = btn.classList.contains('is-active');
+            card.querySelectorAll('.hw-opt').forEach(b => b.classList.remove('is-active'));
+            if (!wasActive) {
+                btn.classList.add('is-active');
+            }
+            updateQuoteSummary();
+        }
+
+        function renderFormaYLinea() {
+            const formaGrid = document.getElementById('dlgFormaGrid');
+            if (formaGrid) {
+                formaGrid.innerHTML = FORMAS_MUEBLE.map(f => {
+                    const isOn = modalState.forma === f.id;
+                    const media = f.unknown
+                        ? `<div class="fl-unknown-box">?</div>`
+                        : `<div class="fl-forma-vis"><img src="images/formas/${f.id}.webp" alt="${f.nombre}" loading="lazy"></div>`;
+                    return `
+                        <button type="button" class="fl-card ${isOn ? 'is-on' : ''}" onclick="selectFormaOption('${f.id}')">
+                            <span class="fl-check"><i class="fa-solid fa-check"></i></span>
+                            ${media}
+                            <span class="fl-title">${f.nombre}</span>
+                            <span class="fl-desc">${f.desc}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const lineaGrid = document.getElementById('dlgLineaGrid');
+            if (lineaGrid) {
+                lineaGrid.innerHTML = LINEAS_MUEBLE.map(l => {
+                    const isOn = modalState.lineas.includes(l.id);
+                    const media = l.unknown
+                        ? `<div class="fl-unknown-box">?</div>`
+                        : `<div class="fl-linea-vis"><img src="images/lineas/${l.id}.webp" alt="${l.nombre}" loading="lazy"></div>`;
+                    const pill = l.requiereManija
+                        ? `<div class="fl-manija-wrap"><span class="fl-manija-pill">+ elegís la manija</span></div>`
+                        : '';
+                    return `
+                        <button type="button" class="fl-card ${isOn ? 'is-on' : ''}" onclick="selectLineaOption('${l.id}')">
+                            <span class="fl-check"><i class="fa-solid fa-check"></i></span>
+                            ${media}
+                            <span class="fl-title">${l.nombre}</span>
+                            <span class="fl-desc">${l.desc}</span>
+                            ${pill}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            const counter = document.getElementById('dlgLineaCounter');
+            if (counter) {
+                const count = modalState.lineas.filter(id => id !== 'no-se').length;
+                counter.textContent = modalState.lineas.includes('no-se')
+                    ? 'Asesoramiento'
+                    : `${count} / 2 elegidas`;
+            }
+        }
+
+        function selectFormaOption(id) {
+            modalState.forma = (modalState.forma === id) ? null : id;
+            renderFormaYLinea();
+            updateQuoteSummary();
+        }
+
+        function selectLineaOption(id) {
+            if (id === 'no-se') {
+                modalState.lineas = modalState.lineas.includes('no-se') ? [] : ['no-se'];
+            } else {
+                modalState.lineas = modalState.lineas.filter(x => x !== 'no-se');
+                if (modalState.lineas.includes(id)) {
+                    modalState.lineas = modalState.lineas.filter(x => x !== id);
+                } else {
+                    if (modalState.lineas.length >= 2) {
+                        modalState.lineas.shift();
+                    }
+                    modalState.lineas.push(id);
+                }
+            }
+            renderFormaYLinea();
+            updateLineaManijasVisibility();
+            updateHerrajesVisibility();
+            updateQuoteSummary();
+        }
+        function updateLineaManijasVisibility() {
+            const section = document.getElementById('lineaManijasSection');
+            const targetEl = document.getElementById('lineaManijasTarget');
+            if (!section) return;
+
+            const elegidasConManija = modalState.lineas
+                .map(id => LINEAS_MUEBLE.find(l => l.id === id))
+                .filter(l => l && l.requiereManija);
+
+            if (elegidasConManija.length > 0) {
+                section.removeAttribute('hidden');
+                if (targetEl) {
+                    targetEl.textContent = elegidasConManija.map(l => l.nombre).join(' y ');
+                }
+            } else {
+                section.setAttribute('hidden', '');
+            }
+        }
+
+        function openDialog(itemId) {
+            const item = CATALOGO.find(i => i.id === itemId);
+            if (!item) return;
+            modalState.muebleId = itemId;
+            modalState.medidaIdx = 0;
+            modalState.vistaActiva = CAT_A_QUICK[item.categoria] || 'bajo-mesada';
+            modalState.melaminaPorVista = {
+                'bajo-mesada': null,
+                'alacena': null,
+                'modular': null
+            };
+            modalState.dlgMelTab = 'lisa';
+            modalState.forma = null;
+            modalState.lineas = [];
+
+            switchDetailsTab('forma-linea');
+            switchMobileTab('config');
+            resetEquipCards();
+            renderFormaYLinea();
+
+            const melCol = document.querySelector('.dlg-mel-panel');
+            const detailsCol = document.querySelector('.dlg-right-col');
+            if (melCol) melCol.scrollTop = 0;
+            if (detailsCol) detailsCol.scrollTop = 0;
+
+            document.getElementById('dlgSizes').innerHTML = item.medidas.map((medidaTexto, idx) => `
+                <label class="size-opt">
+                    <input type="radio" name="dlgSize" value="${idx}" ${idx === modalState.medidaIdx ? 'checked' : ''}>
+                    <span class="size-main">${medidaTexto}</span>
+                </label>
+            `).join('');
+
+            renderModalMelTabs();
+            renderModalMelaminas();
+            updateModalVisualizer();
+            updateQuoteSummary();
+
+            const dialog = document.getElementById('itemDialog');
+            if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+        }
+
+        function selectEquipOption(btn, showExtraFields) {
+            const card = btn.closest('.equip-card');
+            if (!card) return;
+
+            const wasActive = btn.classList.contains('is-active');
+            card.querySelectorAll('.eq-btn').forEach(b => b.classList.remove('is-active'));
+
+            const extraBox = card.querySelector('.equip-extra');
+
+            if (wasActive) {
+                card.classList.remove('is-open');
+                if (extraBox) extraBox.setAttribute('hidden', '');
+            } else {
+                btn.classList.add('is-active');
+                if (extraBox) {
+                    if (showExtraFields) {
+                        card.classList.add('is-open');
+                        extraBox.removeAttribute('hidden');
+                    } else {
+                        card.classList.remove('is-open');
+                        extraBox.setAttribute('hidden', '');
+                    }
+                }
+            }
+
+            updateHerrajesVisibility();
+            updateQuoteSummary();
+        }
+
+        function getEstructuraSummary() {
+            const lines = [];
+            document.querySelectorAll('#estructuraContainer .equip-card').forEach(card => {
+                const qText = card.querySelector('.equip-q')?.textContent.replace(/^\d+\s*/, '').trim();
+                const activeBtn = card.querySelector('.eq-btn.is-active');
+                if (!qText || !activeBtn) return;
+
+                const choice = activeBtn.textContent.trim();
+                let detail = `• ${qText} ${choice}`;
+                if (choice === 'Sí') {
+                    const inputs = card.querySelectorAll('.equip-extra input');
+                    const cant = inputs[0]?.value.trim();
+                    const obs = inputs[1]?.value.trim();
+                    if (cant) detail += ` | Cant.: ${cant}`;
+                    if (obs) detail += ` | Detalle: ${obs}`;
+                }
+                lines.push(detail);
+            });
+            return lines.length ? `\n\nEstructura:\n${lines.join('\n')}` : '';
+        }
+
+        function getHerrajesSummary() {
+            const herrajesSec = document.getElementById('herrajesContainer');
+            if (!herrajesSec || herrajesSec.hasAttribute('hidden')) return '';
+
+            const lines = [];
+            const colorVal = document.getElementById('herrajeColorSelect')?.value.trim();
+            if (colorVal) lines.push(`• Color: ${colorVal}`);
+
+            herrajesSec.querySelectorAll('.equip-card[data-hw-group]').forEach(card => {
+                if (card.hidden) return;
+                const groupName = card.dataset.hwGroup;
+                const activeOpt = card.querySelector('.hw-opt.is-active span:last-child');
+                if (groupName && activeOpt) {
+                    lines.push(`• ${groupName}: ${activeOpt.textContent.trim()}`);
+                }
+            });
+
+            return lines.length ? `\n\nHerrajes:\n${lines.join('\n')}` : '';
+        }
+
+        function getEquipamientoSummary() {
+            const lines = [];
+            document.querySelectorAll('#equipamientoContainer .equip-card').forEach(card => {
+                const title = card.querySelector('.equip-sub')?.textContent.trim();
+                const activeBtn = card.querySelector('.eq-btn.is-active');
+                if (!title || !activeBtn) return;
+
+                const choice = activeBtn.textContent.trim();
+                if (choice !== 'No lleva' && choice !== 'No lo tengo aún') {
+                    const inputs = card.querySelectorAll('.equip-extra input');
+                    const medidas = inputs[0]?.value.trim();
+                    const marca = inputs[1]?.value.trim();
+                    let detail = `• ${title}: ${choice}`;
+                    if (medidas) detail += ` | Medidas: ${medidas}`;
+                    if (marca) detail += ` | Marca: ${marca}`;
+                    lines.push(detail);
+                }
+            });
+            return lines.length ? `\n\nEquipamiento:\n${lines.join('\n')}` : '';
+        }
+
+        function getNombreMuebleDinamico(item) {
+            const VISTA_NOMBRES = {
+                'bajo-mesada': 'Bajo mesada',
+                'alacena': 'Alacena',
+                'modular': 'Modular'
+            };
+            const nombreBase = (item.categoria === 'cocina' && VISTA_NOMBRES[modalState.vistaActiva])
+                ? VISTA_NOMBRES[modalState.vistaActiva]
+                : item.nombre;
+
+            const extras = [];
+            const puertasCard = document.querySelector('#estructuraContainer .equip-opts[data-group="puertas"]')?.closest('.equip-card');
+            const puertasChoice = puertasCard?.querySelector('.eq-btn.is-active')?.textContent.trim();
+            if (puertasChoice === 'Sí') {
+                const cantPuertas = puertasCard.querySelector('.equip-extra input[type="number"]')?.value.trim();
+                extras.push(cantPuertas ? `${cantPuertas} ${cantPuertas === '1' ? 'puerta' : 'puertas'}` : 'con puertas');
+            }
+
+            const cajonesCard = document.querySelector('#estructuraContainer .equip-opts[data-group="cajones"]')?.closest('.equip-card');
+            const cajonesChoice = cajonesCard?.querySelector('.eq-btn.is-active')?.textContent.trim();
+            if (cajonesChoice === 'Sí') {
+                const cantCajones = cajonesCard.querySelector('.equip-extra input[type="number"]')?.value.trim();
+                extras.push(cantCajones ? `${cantCajones} ${cantCajones === '1' ? 'cajón' : 'cajones'}` : 'con cajones');
+            }
+
+            return extras.length ? `${nombreBase} (${extras.join(', ')})` : nombreBase;
+        }
+
+        function updateQuoteSummary() {
+            const item = CATALOGO.find(i => i.id === modalState.muebleId);
+            if (!item) return;
+            const nombreModelo = getNombreMuebleDinamico(item);
+            const medidaTexto = item.medidas[modalState.medidaIdx];
+            const mel = MELAMINAS.find(m => m.n === getMelaminaActual()) || null;
+            const isAsesoria = medidaTexto.toLowerCase().includes('asesoren');
+
+            const swatchEl = document.getElementById('dlgSwatch');
+            const melNameEl = document.getElementById('dlgMelName');
+
+            if (mel) {
+                swatchEl.style.backgroundColor = mel.c;
+                swatchEl.dataset.tipo = mel.t;
+                melNameEl.textContent = mel.n;
+            } else {
+                swatchEl.style.backgroundColor = '#e6dccd';
+                swatchEl.dataset.tipo = 'lisa';
+                melNameEl.textContent = 'Sin seleccionar';
+            }
+
+            const footerSummary = document.getElementById('dlgFooterSummary');
+            if (footerSummary) {
+                const melParte = mel ? ` · ${mel.n}` : '';
+                footerSummary.textContent = `${nombreModelo} · ${medidaTexto}${melParte}`;
+            }
+
+            const VISTA_NOMBRES = {
+                'bajo-mesada': 'Bajo mesada',
+                'alacena': 'Alacena',
+                'modular': 'Modular'
+            };
+            const seleccionesMel = Object.entries(modalState.melaminaPorVista)
+                .filter(([, color]) => Boolean(color))
+                .map(([vista, color]) => `${VISTA_NOMBRES[vista] || vista}: ${color}`);
+
+            const melTextAsesoria = seleccionesMel.length
+                ? ` (${seleccionesMel.join(', ')})`
+                : '';
+
+            const melLineCotizar = seleccionesMel.length
+                ? `\n• Melamina:\n  - ${seleccionesMel.join('\n  - ')}`
+                : '';
+
+            const formaObj = FORMAS_MUEBLE.find(f => f.id === modalState.forma);
+            const formaLine = formaObj ? `\n• Forma: ${formaObj.nombre}` : '';
+
+            const lineasNombres = modalState.lineas
+                .map(id => LINEAS_MUEBLE.find(l => l.id === id)?.nombre)
+                .filter(Boolean);
+            const lineaLine = lineasNombres.length ? `\n• Línea: ${lineasNombres.join(', ')}` : '';
+
+            const baseText = isAsesoria
+                ? `Hola Pinopolis! Quiero asesoramiento personalizado para ${nombreModelo}${melTextAsesoria}.${formaLine}${lineaLine}`
+                : `Hola Pinopolis! Quiero cotizar:\n• Modelo: ${nombreModelo}\n• Medida: ${medidaTexto}${formaLine}${lineaLine}${melLineCotizar}`;
+
+            const fullText = baseText + getEstructuraSummary() + getHerrajesSummary() + getEquipamientoSummary();
+            document.getElementById('dlgWa').href = `https://wa.me/5491122334455?text=${encodeURIComponent(fullText)}`;
+        }
+
+        const dialog = document.getElementById('itemDialog');
+        document.getElementById('dlgClose')?.addEventListener('click', () => dialog?.close());
+        dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+        dialog?.addEventListener('change', (e) => {
+            if (e.target.name === 'dlgSize') {
+                modalState.medidaIdx = parseInt(e.target.value, 10);
+                updateQuoteSummary();
+            }
+        });
+
+        document.getElementById('estructuraContainer')?.addEventListener('input', updateQuoteSummary);
+        document.getElementById('equipamientoContainer')?.addEventListener('input', updateQuoteSummary);
+    </script>
+</body>
+
+</html>
