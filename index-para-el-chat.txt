@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asistente de Diseño & Cotización · Reno Style</title>
+    <title>Asistente de Diseño & Cotización · Pinopolis</title>
     <!-- Tailwind CSS v4 -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --pino-red: #b33c3a;
+            --pino-red-hover: #99312f;
+            --pino-red-soft: #faf3f2;
+            --pino-red-border: rgba(179, 60, 58, 0.25);
+        }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -36,18 +43,18 @@
             stroke: transparent;
             stroke-width: 2;
             cursor: pointer;
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
         }
 
         .room-poly:hover {
-            fill: rgba(255, 255, 255, 0.08);
-            stroke: rgba(255, 255, 255, 0.4);
+            fill: rgba(179, 60, 58, 0.11);
+            stroke: rgba(179, 60, 58, 0.68);
         }
 
         .room-poly.selected {
-            fill: rgba(255, 255, 255, 0.15);
-            stroke: #ffffff;
-            stroke-width: 3;
+            fill: rgba(179, 60, 58, 0.16);
+            stroke: var(--pino-red);
+            stroke-width: 2.5;
         }
 
         /* Tooltip flotante de hover */
@@ -55,6 +62,8 @@
             pointer-events: none;
             transition: opacity 0.15s ease;
             opacity: 0;
+            visibility: hidden;
+            left: -9999px;
             z-index: 50;
         }
 
@@ -117,7 +126,7 @@
             font-weight: 800;
             letter-spacing: .14em;
             text-transform: uppercase;
-            color: #a9643c;
+            color: var(--pino-red);
             white-space: nowrap;
         }
 
@@ -126,6 +135,7 @@
             gap: 5px;
             flex: 1;
             max-width: 330px;
+            margin: 0 auto;
         }
 
         .dlg-quick-btn {
@@ -144,12 +154,13 @@
         }
 
         .dlg-quick-btn:hover {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .dlg-quick-btn.is-on {
-            background: #2a261f;
-            border-color: #2a261f;
+            background: var(--pino-red);
+            border-color: var(--pino-red);
             color: #fff;
         }
 
@@ -279,10 +290,15 @@
             transition: all .15s;
         }
 
+        .dlg-mel-tabs button:hover {
+            border-color: var(--pino-red);
+            color: var(--pino-red);
+        }
+
         .dlg-mel-tabs button.is-on {
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
-            border-color: #2a261f;
+            border-color: var(--pino-red);
         }
 
         .dlg-mel-grid {
@@ -305,13 +321,13 @@
         }
 
         .dlg-mel-btn:hover {
-            border-color: #8c8275;
+            border-color: var(--pino-red);
         }
 
         .dlg-mel-btn.is-on {
-            border-color: #2a261f;
-            background: #faf6ee;
-            box-shadow: inset 0 0 0 1px #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red-soft);
+            box-shadow: inset 0 0 0 1px var(--pino-red);
         }
 
         .dlg-mel-btn.is-on .dlg-mel-check {
@@ -368,7 +384,7 @@
             width: 13px;
             height: 13px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 7.5px;
             align-items: center;
@@ -387,7 +403,7 @@
             max-width: 100%;
         }
 
-        /* ---- COLUMNA DERECHA: MEDIDAS + FORMA + ESTRUCTURA + LÍNEA + HERRAJES + EQUIPAMIENTO ---- */
+        /* ---- COLUMNA DERECHA: MEDIDAS + FORMA + ESTRUCTURA + LÍNEA + MANIJAS + EQUIPAMIENTO ---- */
         .dlg-right-col {
             grid-area: rightcol;
             padding: 16px 48px 20px 22px;
@@ -439,17 +455,18 @@
         }
 
         .size-opt:hover .size-main {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .size-opt input:checked + .size-main {
-            border-color: #2a261f;
-            background: #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red);
             color: #ffffff;
         }
 
         .dlg-cat {
-            color: #a9643c;
+            color: var(--pino-red);
             font-size: .62rem;
             font-weight: 800;
             letter-spacing: .14em;
@@ -485,10 +502,14 @@
             white-space: nowrap;
         }
 
+        .dtab-btn:hover {
+            color: var(--pino-red);
+        }
+
         .dtab-btn.is-active {
-            background: #2a261f;
+            background: var(--pino-red);
             color: #ffffff;
-            box-shadow: 0 2px 6px rgba(42, 38, 31, .16);
+            box-shadow: 0 2px 8px rgba(204, 41, 43, .24);
         }
 
         .dlg-right-col[data-dtab="forma-linea"] #estructuraBlock,
@@ -506,7 +527,7 @@
             display: none;
         }
 
-        /* ---- GRILLAS DE FORMA Y LÍNEA ---- */
+        /* ---- GRILLAS DE FORMA, LÍNEA Y MANIJAS ---- */
         .fl-section-head {
             display: flex;
             align-items: center;
@@ -558,13 +579,13 @@
         }
 
         .fl-card:hover {
-            border-color: #8c8275;
+            border-color: var(--pino-red);
         }
 
         .fl-card.is-on {
-            border-color: #2a261f;
-            background: #faf6ee;
-            box-shadow: inset 0 0 0 1px #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red-soft);
+            box-shadow: inset 0 0 0 1px var(--pino-red);
         }
 
         .fl-check {
@@ -575,7 +596,7 @@
             width: 16px;
             height: 16px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 8.5px;
             align-items: center;
@@ -667,8 +688,9 @@
             align-items: center;
             padding: 3px 9px;
             border-radius: 999px;
-            background: #181613;
-            color: #ffffff;
+            background: var(--pino-red-soft);
+            border: 1px solid var(--pino-red-border);
+            color: var(--pino-red);
             font-size: 9.5px;
             font-weight: 700;
         }
@@ -679,7 +701,7 @@
             padding: 12px;
             border-radius: 13px;
             background: #fffdf9;
-            border: 1.5px solid #2a261f;
+            border: 1.5px solid var(--pino-red);
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -689,7 +711,45 @@
             display: none;
         }
 
-        /* Grillas compactas de tarjetas (3 cols para estructura, 2 cols para herrajes y equipamiento) */
+        .manijas-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .fl-manija-vis {
+            width: 100%;
+            height: 104px;
+            border-radius: 8px;
+            background: #efede8;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(120, 95, 65, .14);
+        }
+
+        .fl-manija-vis img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transform: scale(1.06);
+            transition: transform .2s ease;
+            display: block;
+        }
+
+        .fl-card:hover .fl-manija-vis img {
+            transform: scale(1.1);
+        }
+
+        .manijas-grid .fl-unknown-box {
+            height: 104px;
+            background: #efede8;
+        }
+
+        /* Grillas compactas de tarjetas (3 cols para estructura, 2 cols para equipamiento) */
         .estructura-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -739,7 +799,7 @@
             width: 17px;
             height: 17px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 9.5px;
             display: inline-flex;
@@ -772,13 +832,14 @@
         }
 
         .eq-btn:hover {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .eq-btn.is-active {
-            background: #181613;
+            background: var(--pino-red);
             color: #ffffff;
-            border-color: #181613;
+            border-color: var(--pino-red);
         }
 
         .equip-extra {
@@ -819,81 +880,8 @@
 
         .equip-extra input:focus,
         .equip-extra select:focus {
-            border-color: #a9643c;
+            border-color: var(--pino-red);
             background: #fff;
-        }
-
-        .herrajes-section {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(120, 95, 65, .25);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .herrajes-section[hidden] {
-            display: none;
-        }
-
-        .hw-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 5px;
-            width: 100%;
-        }
-
-        .hw-opt {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 3px;
-            padding: 5px 3px;
-            border-radius: 8px;
-            border: 1.5px solid #d6c8b3;
-            background: #ffffff;
-            color: #2a261f;
-            font-size: 9px;
-            font-weight: 600;
-            text-align: center;
-            line-height: 1.15;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .hw-opt:hover {
-            border-color: #2a261f;
-        }
-
-        .hw-opt.is-active {
-            background: #181613;
-            color: #ffffff;
-            border-color: #181613;
-        }
-
-        .hw-thumb {
-            width: 100%;
-            height: 26px;
-            padding: 2px 3px;
-            border-radius: 5px;
-            background: #f7f2ea;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(120, 95, 65, .12);
-        }
-
-        .hw-thumb svg {
-            width: 100%;
-            max-width: 38px;
-            height: 20px;
-            display: block;
-        }
-
-        .hw-opt.is-active .hw-thumb {
-            background: #2c2823;
-            border-color: rgba(255, 255, 255, .15);
         }
 
         /* ---- PIE DE MODAL (RESUMEN + WHATSAPP) ---- */
@@ -948,6 +936,12 @@
             cursor: pointer;
             color: #2a261f;
             box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+            transition: border-color .15s, color .15s;
+        }
+
+        .dlg-close:hover {
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         /* ---- AJUSTE FINO PARA NOTEBOOKS BAJAS (<= 780px DE ALTO) ---- */
@@ -1015,12 +1009,9 @@
             }
 
             .dlg-quick-group {
-            display: flex;
-            gap: 5px;
-            flex: 1;
-            max-width: 330px;
-            margin: 0 auto;
-        }
+                max-width: 100%;
+                width: 100%;
+            }
 
             .dlg-vis-scene {
                 order: 2;
@@ -1076,9 +1067,9 @@
             }
 
             .mob-tab-btn.is-active {
-                background: #2a261f;
+                background: var(--pino-red);
                 color: #ffffff;
-                box-shadow: 0 2px 8px rgba(42, 38, 31, .18);
+                box-shadow: 0 2px 8px rgba(204, 41, 43, .24);
             }
 
             .dlg-mel-panel {
@@ -1103,7 +1094,8 @@
             }
 
             .forma-grid,
-            .linea-grid {
+            .linea-grid,
+            .manijas-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
@@ -1207,8 +1199,10 @@
     </style>
 </head>
 
-<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-zinc-950">
-
+<body class="bg-[#fbf6ed] text-[#2a261f] min-h-screen flex flex-col justify-center antialiased">
+    
+    <!-- Tooltip flotante -->
+    <div id="room-tooltip" class="fixed px-3 py-1.5 rounded-full text-xs font-bold tracking-wider uppercase"></div>
     <!-- MAIN CONTAINER -->
     <main
         class="flex-1 flex flex-col justify-center p-4 md:px-6 md:py-3 md:h-dvh md:overflow-hidden max-w-7xl mx-auto w-full">
@@ -1217,12 +1211,17 @@
         <section id="wizard-step-1"
             class="flex flex-col justify-center space-y-3 md:space-y-3 md:h-full animate-fadeIn">
             <div class="text-center max-w-2xl mx-auto space-y-1 shrink-0">
-                <h2 class="text-2xl sm:text-3xl md:text-3xl font-extrabold tracking-tight">¿Qué ambiente querés diseñar?
+                <span class="block text-[10px] font-extrabold tracking-[0.16em] uppercase text-[#b33c3a]">
+                    Configurador de ambientes
+                </span>
+                <h2 class="text-2xl sm:text-3xl md:text-3xl font-bold tracking-tight text-[#2a261f]"
+                    style="font-family: 'Fraunces', serif;">
+                    ¿Qué ambiente querés diseñar?
                 </h2>
-                <p class="text-zinc-400 text-xs sm:text-sm">Pasá el mouse para ver el nombre y hacé clic para
+                <p class="text-[#72695c] text-xs sm:text-sm">Pasá el mouse para ver el nombre y hacé clic para
                     seleccionar tu ambiente.</p>
                 <div
-                    class="md:hidden inline-flex items-center gap-2 text-xs text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 mt-2">
+                    class="md:hidden inline-flex items-center gap-2 text-xs font-semibold text-[#b33c3a] bg-[#fdf5f4] px-3 py-1 rounded-full border border-[#b33c3a]/25 mt-2">
                     <i class="fa-solid fa-arrows-left-right animate-pulse"></i> Deslizá lateralmente para ver toda la
                     casa
                 </div>
@@ -1230,24 +1229,24 @@
 
             <!-- TARJETA CONTENEDORA RESPONSIVE AL ANCHO Y ALTO DE PANTALLA -->
             <div
-                class="w-full max-w-5xl mx-auto bg-zinc-900/80 border border-zinc-800 rounded-3xl p-3 sm:p-4 md:p-4 shadow-2xl relative backdrop-blur flex flex-col items-center">
+                class="w-full max-w-5xl mx-auto bg-[#fffdf9] border border-[#e6dccd] rounded-3xl p-3 sm:p-4 md:p-4 shadow-[0_24px_60px_-20px_rgba(42,38,31,0.14)] relative flex flex-col items-center">
 
                 <!-- ENVOLTORIO CON SCROLL HORIZONTAL EN MOBILE Y AJUSTE EXACTA EN DESKTOP -->
                 <div
                     class="w-full overflow-x-auto md:overflow-visible custom-scrollbar pb-2 md:pb-0 flex md:justify-center">
                     <div class="min-w-[900px] md:min-w-0 md:w-auto">
                         <div id="house-container"
-                            class="relative w-full md:w-auto md:h-[calc(100dvh-215px)] md:max-h-[480px] aspect-[1024/480] rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-800/80 select-none mx-auto">
+                            class="relative w-full md:w-auto md:h-[calc(100dvh-215px)] md:max-h-[480px] aspect-[1024/480] rounded-2xl overflow-hidden bg-[#f7f2ea] border border-[#e6dccd] select-none mx-auto">
 
                             <!-- TOOLTIP FLOTANTE DE HOVER -->
                             <div id="room-tooltip"
-                                class="absolute bg-zinc-900/95 text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-zinc-700 shadow-xl backdrop-blur">
+                                class="absolute bg-[#2a261f] text-[#fffdf9] text-xs font-bold px-3 py-1.5 rounded-lg border border-[#b33c3a]/50 shadow-xl">
                                 <span id="tooltip-text">AMBIENTE</span>
                             </div>
 
                             <!-- IMAGEN LOCAL DE LA CASA -->
                             <img src="images/casa.png" alt="Casa en corte"
-                                class="w-full h-full object-contain block opacity-80 filter contrast-110">
+                                class="w-full h-full object-contain block opacity-95 filter contrast-105">
 
                             <!-- CAPA SVG INTERACTIVA (1024x480) -->
                             <svg viewBox="0 0 1024 480" class="absolute inset-0 w-full h-full pointer-events-auto">
@@ -1289,11 +1288,11 @@
 
                 <!-- BARRA NAVEGACIÓN INFERIOR (FUERA DEL SCROLL HORIZONTAL, SIEMPRE VISIBLE) -->
                 <div
-                    class="w-full mt-3 pt-3 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 px-1 shrink-0">
-                    <span id="selected-room-text" class="text-xs text-zinc-400 text-center sm:text-left">Hacé clic sobre
+                    class="w-full mt-3 pt-3 border-t border-[#e6dccd] flex flex-col sm:flex-row items-center justify-between gap-3 px-1 shrink-0">
+                    <span id="selected-room-text" class="text-xs sm:text-sm text-[#72695c] text-center sm:text-left">Hacé clic sobre
                         cualquier ambiente para seleccionarlo</span>
                     <button id="btn-next-step" onclick="proceedToStep2()" disabled
-                        class="w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-zinc-800 text-zinc-500 font-bold text-xs cursor-not-allowed transition flex items-center gap-2">
+                        class="w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-full bg-[#ede5d8] text-[#9c9183] border border-[#dfd5c5] font-bold text-xs cursor-not-allowed transition flex items-center gap-2">
                         Abrir Configurador & Modal <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
@@ -1467,144 +1466,16 @@
                         <p class="dlg-desc" style="margin-bottom: 8px;">Podés elegir hasta 2 si querés combinarlas. Cada
                             línea se distingue por cómo abre la puerta.</p>
                         <div class="linea-grid" id="dlgLineaGrid"></div>
+
                         <!-- Se despliega al elegir Colonia, Versalles o Supreme -->
                         <div id="lineaManijasSection" class="linea-manijas-box" hidden>
                             <div class="fl-section-head" style="margin-bottom: 0;">
-                                <span class="dlg-sec-title">Elegí la manija para <span id="lineaManijasTarget" style="color: #a9643c;">tu línea</span></span>
+                                <span class="dlg-sec-title" style="font-size: 11.5px; color: #2a261f; text-transform: none; letter-spacing: 0;">Ahora elegí la manija para tu línea</span>
                             </div>
-                            <p class="dlg-desc" style="margin-top: 0;">Seleccioná el modelo de manija que querés combinar con estas puertas.</p>
-                            <div id="lineaManijasGrid"></div>
-                        </div>
-                    </div>
-
-                    <!-- HERRAJES (Se desbloquea si Cajones = Sí, Puertas = Sí o Línea con manija) -->
-                    <div id="herrajesContainer" class="herrajes-section" hidden>
-                        <div>
-                            <span class="dlg-cat">HERRAJES</span>
-                            <p class="dlg-desc">Elegí los herrajes y el color para tus cajones o puertas.</p>
+                            <p class="dlg-desc" style="margin-top: 0;">Las líneas Supreme, Versalles y Colonia llevan manija al frente de la puerta y vos elegís el modelo. Estas son las opciones:</p>
+                            <div class="manijas-grid" id="lineaManijasGrid"></div>
                         </div>
 
-                        <div class="two-col-cards">
-                            <div class="equip-card">
-                                <span class="equip-sub">COLOR DE HERRAJES / DETALLES</span>
-                                <div class="equip-q">Color</div>
-                                <div class="equip-extra" style="border-top: 0; padding-top: 0; margin-top: 0;">
-                                    <select id="herrajeColorSelect" onchange="updateQuoteSummary()">
-                                        <option value="">Seleccionar color de melamina...</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="equip-card" data-hw-group="Manijas">
-                                <span class="equip-sub">MANIJAS</span>
-                                <div class="equip-q">Tipo de manija</div>
-                                <div class="hw-grid">
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <rect x="6" y="14" width="52" height="4" rx="2" fill="#a9643c" />
-                                                <rect x="14" y="18" width="4" height="7" fill="#72695c" />
-                                                <rect x="46" y="18" width="4" height="7" fill="#72695c" />
-                                            </svg>
-                                        </span>
-                                        <span>Barral</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <path d="M8 10 H56 V14 H48 L44 21 H20 L16 14 H8 Z" fill="#8c8275" />
-                                            </svg>
-                                        </span>
-                                        <span>Perfil J</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <circle cx="32" cy="14" r="7" fill="#a9643c" />
-                                                <rect x="30" y="21" width="4" height="5" fill="#72695c" />
-                                            </svg>
-                                        </span>
-                                        <span>Botón / Push</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="equip-card" id="hwBisagrasCard" data-hw-group="Bisagras">
-                                <span class="equip-sub">BISAGRAS</span>
-                                <div class="equip-q">Tipo de bisagra</div>
-                                <div class="hw-grid">
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <circle cx="18" cy="16" r="7" fill="#8c8275" />
-                                                <rect x="24" y="13" width="28" height="6" rx="2" fill="#b5aca0" />
-                                            </svg>
-                                        </span>
-                                        <span>Cazoleta común</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <circle cx="18" cy="16" r="7" fill="#a9643c" />
-                                                <rect x="24" y="12" width="28" height="8" rx="3" fill="#c98a63" />
-                                                <line x1="34" y1="12" x2="34" y2="20" stroke="#fff"
-                                                    stroke-width="1.5" />
-                                            </svg>
-                                        </span>
-                                        <span>Cierre suave</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <rect x="12" y="10" width="16" height="12" rx="2" fill="#8c8275" />
-                                                <rect x="36" y="10" width="16" height="12" rx="2" fill="#8c8275" />
-                                                <rect x="30" y="8" width="4" height="16" rx="1" fill="#a9643c" />
-                                            </svg>
-                                        </span>
-                                        <span>Libro / 180°</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="equip-card" id="hwCorrederasCard" data-hw-group="Correderas">
-                                <span class="equip-sub">CORREDERAS</span>
-                                <div class="equip-q">Tipo de corredera</div>
-                                <div class="hw-grid">
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <rect x="8" y="13" width="48" height="6" rx="1" fill="#b5aca0" />
-                                                <circle cx="14" cy="16" r="3" fill="#72695c" />
-                                                <circle cx="50" cy="16" r="3" fill="#72695c" />
-                                            </svg>
-                                        </span>
-                                        <span>Común Z</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <rect x="8" y="11" width="48" height="10" rx="2" fill="#8c8275" />
-                                                <rect x="14" y="14" width="36" height="4" rx="1" fill="#e6dccd" />
-                                                <circle cx="22" cy="16" r="1.3" fill="#2a261f" />
-                                                <circle cx="32" cy="16" r="1.3" fill="#2a261f" />
-                                                <circle cx="42" cy="16" r="1.3" fill="#2a261f" />
-                                            </svg>
-                                        </span>
-                                        <span>Telescópica</span>
-                                    </button>
-                                    <button type="button" class="hw-opt" onclick="selectHwOption(this)">
-                                        <span class="hw-thumb">
-                                            <svg viewBox="0 0 64 32" width="54" height="28">
-                                                <rect x="8" y="12" width="48" height="8" rx="2" fill="#a9643c" />
-                                                <path d="M16 16 H48" stroke="#fff" stroke-width="2"
-                                                    stroke-dasharray="4 3" />
-                                            </svg>
-                                        </span>
-                                        <span>Oculta suave</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -1788,25 +1659,25 @@
         let state = { currentStep: 1, selectedRoom: null };
 
         // FUNCIONES DE TOOLTIP (HOVER)
-        function showTooltip(event, roomName) {
-            const tooltip = document.getElementById('room-tooltip');
-            const text = document.getElementById('tooltip-text');
+        function showTooltip(e, text) {
             const container = document.getElementById('house-container');
-
-            text.innerText = roomName.toUpperCase();
-            tooltip.style.opacity = '1';
+            const tooltip = document.getElementById('room-tooltip');
+            const tooltipText = document.getElementById('tooltip-text');
+            if (!container || !tooltip || !tooltipText) return;
 
             const rect = container.getBoundingClientRect();
-            const x = event.clientX - rect.left + 15;
-            const y = event.clientY - rect.top - 35;
-
-            tooltip.style.left = `${x}px`;
-            tooltip.style.top = `${y}px`;
+            tooltipText.textContent = text;
+            tooltip.style.left = `${e.clientX - rect.left + 12}px`;
+            tooltip.style.top = `${e.clientY - rect.top - 14}px`;
+            tooltip.style.visibility = 'visible';
+            tooltip.style.opacity = '1';
         }
 
         function hideTooltip() {
             const tooltip = document.getElementById('room-tooltip');
-            if (tooltip) tooltip.style.opacity = '0';
+            if (!tooltip) return;
+            tooltip.style.opacity = '0';
+            tooltip.style.visibility = 'hidden';
         }
 
         // ===== Fotos de la vista previa central =====
@@ -1866,29 +1737,34 @@
         }
 
         function toggleRoom(room) {
-            const isAlreadySelected = state.selectedRoom === room;
+            const btn = document.getElementById('btn-next-step');
+            const label = document.getElementById('selected-room-text');
+            const poly = document.getElementById(`poly-${room}`);
 
-            document.querySelectorAll('.room-poly').forEach(poly => {
-                poly.classList.remove('selected');
+            document.querySelectorAll('.room-poly').forEach(p => {
+                if (p !== poly) p.classList.remove('selected');
             });
 
-            if (isAlreadySelected) {
-                state.selectedRoom = null;
-                document.getElementById('selected-room-text').innerText = "Hacé clic sobre cualquier ambiente para seleccionarlo";
-                const btn = document.getElementById('btn-next-step');
-                btn.disabled = true;
-                btn.className = "w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-zinc-800 text-zinc-500 font-bold text-xs cursor-not-allowed transition flex items-center gap-2";
-            } else {
-                state.selectedRoom = room;
-                const activePoly = document.getElementById(`poly-${room}`);
-                if (activePoly) {
-                    activePoly.classList.add('selected');
+            if (selectedRoom === room) {
+                selectedRoom = null;
+                if (poly) poly.classList.remove('selected');
+                if (label) {
+                    label.innerHTML = 'Hacé clic sobre cualquier ambiente para seleccionarlo';
                 }
-
-                document.getElementById('selected-room-text').innerHTML = `Ambiente seleccionado: <strong class="text-amber-400 uppercase">${room}</strong>`;
-                const btn = document.getElementById('btn-next-step');
-                btn.disabled = false;
-                btn.className = "w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs hover:bg-amber-400 transition shadow-lg shadow-amber-500/20 flex items-center gap-2 cursor-pointer";
+                if (btn) {
+                    btn.disabled = true;
+                    btn.className = 'w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-full bg-[#ede5d8] text-[#9c9183] border border-[#dfd5c5] font-bold text-xs cursor-not-allowed transition flex items-center gap-2';
+                }
+            } else {
+                selectedRoom = room;
+                if (poly) poly.classList.add('selected');
+                if (label) {
+                    label.innerHTML = `Ambiente seleccionado: <span class="font-extrabold text-[#b33c3a] uppercase tracking-wide ml-1">${room}</span>`;
+                }
+                if (btn) {
+                    btn.disabled = false;
+                    btn.className = 'w-full sm:w-auto justify-center px-6 py-3 sm:py-2.5 rounded-full bg-[#b33c3a] hover:bg-[#99312f] text-white font-bold text-xs cursor-pointer shadow-md transition flex items-center gap-2';
+                }
             }
         }
 
@@ -1965,6 +1841,19 @@
             { id: 'no-se', nombre: 'No sé', desc: 'Que me asesoren', unknown: true }
         ];
 
+        const MANIJAS_MUEBLE = [
+            { id: 'cubeta-vintage', nombre: 'Cubeta Vintage', desc: 'Clásica semicircular' },
+            { id: 'tecna', nombre: 'Tecna', desc: 'Barra tubular · acero cepillado' },
+            { id: 'roma', nombre: 'Roma', desc: 'Curva en los extremos · acero' },
+            { id: 'cuadra', nombre: 'Cuadra', desc: 'Sección cuadrada' },
+            { id: 'geo-160', nombre: 'Geo 160', desc: 'Slim · aluminio o negro' },
+            { id: 'geo-320', nombre: 'Geo 320', desc: 'Slim extendida · aluminio o negro' },
+            { id: 'asta', nombre: 'Asta', desc: 'Solapa de aluminio' },
+            { id: 'manija-u', nombre: 'Manija U', desc: 'Negro mate' },
+            { id: 'pomo-t', nombre: 'Pomo T', desc: 'Negro mate' },
+            { id: 'no-se', nombre: 'No sé', desc: 'Que me asesoren', unknown: true }
+        ];
+
         let modalState = {
             muebleId: null,
             medidaIdx: 0,
@@ -1976,8 +1865,35 @@
             },
             dlgMelTab: 'lisa',
             forma: null,
-            lineas: []
+            lineas: [],
+            manija: null
         };
+
+        function renderManijas() {
+            const grid = document.getElementById('lineaManijasGrid');
+            if (!grid) return;
+
+            grid.innerHTML = MANIJAS_MUEBLE.map(m => {
+                const isOn = modalState.manija === m.id;
+                const media = m.unknown
+                    ? `<div class="fl-unknown-box">?</div>`
+                    : `<div class="fl-manija-vis"><img src="images/manijas/${m.id}.webp" alt="${m.nombre}" loading="lazy"></div>`;
+                return `
+                    <button type="button" class="fl-card ${isOn ? 'is-on' : ''}" onclick="selectManijaOption('${m.id}')">
+                        <span class="fl-check"><i class="fa-solid fa-check"></i></span>
+                        ${media}
+                        <span class="fl-title">${m.nombre}</span>
+                        <span class="fl-desc">${m.desc}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectManijaOption(id) {
+            modalState.manija = (modalState.manija === id) ? null : id;
+            renderManijas();
+            updateQuoteSummary();
+        }
 
         function getMelaminaActual() {
             return modalState.melaminaPorVista[modalState.vistaActiva] || null;
@@ -2061,51 +1977,19 @@
             renderModalMelaminas();
         });
 
-        function populateHerrajeColors() {
-            const sel = document.getElementById('herrajeColorSelect');
-            if (!sel || sel.options.length > 1) return;
-            MELAMINAS.forEach(m => {
-                const opt = document.createElement('option');
-                opt.value = m.n;
-                opt.textContent = m.n;
-                sel.appendChild(opt);
-            });
-        }
 
         function resetEquipCards() {
-            populateHerrajeColors();
             document.querySelectorAll('.dlg-right-col .equip-card').forEach(card => {
                 card.classList.remove('is-open');
-                card.querySelectorAll('.eq-btn, .hw-opt').forEach(b => b.classList.remove('is-active'));
+                card.querySelectorAll('.eq-btn').forEach(b => b.classList.remove('is-active'));
                 const extra = card.querySelector('.equip-extra');
-                if (extra && !card.closest('#herrajesContainer')) {
+                if (extra) {
                     extra.setAttribute('hidden', '');
                     extra.querySelectorAll('input').forEach(inp => inp.value = '');
                 }
             });
-            const sel = document.getElementById('herrajeColorSelect');
-            if (sel) sel.value = '';
-            const herrajesSec = document.getElementById('herrajesContainer');
-            if (herrajesSec) herrajesSec.setAttribute('hidden', '');
         }
 
-        function updateHerrajesVisibility() {
-            const cajonesYes = document.querySelector('#estructuraContainer .equip-opts[data-group="cajones"] .eq-btn.is-active')?.textContent.trim() === 'Sí';
-            const puertasYes = document.querySelector('#estructuraContainer .equip-opts[data-group="puertas"] .eq-btn.is-active')?.textContent.trim() === 'Sí';
-            const lineaConManija = modalState.lineas.some(id => LINEAS_MUEBLE.find(l => l.id === id)?.requiereManija);
-            const herrajesSec = document.getElementById('herrajesContainer');
-            const bisagrasCard = document.getElementById('hwBisagrasCard');
-            const correderasCard = document.getElementById('hwCorrederasCard');
-            if (!herrajesSec) return;
-
-            if (cajonesYes || puertasYes || lineaConManija) {
-                herrajesSec.removeAttribute('hidden');
-                if (bisagrasCard) bisagrasCard.hidden = !puertasYes;
-                if (correderasCard) correderasCard.hidden = !cajonesYes;
-            } else {
-                herrajesSec.setAttribute('hidden', '');
-            }
-        }
 
         function switchDetailsTab(tabName) {
             const detailsCol = document.getElementById('dlgDetailsCol');
@@ -2134,17 +2018,6 @@
             const detailsCol = document.querySelector('.dlg-right-col');
             if (melCol) melCol.scrollTop = 0;
             if (detailsCol) detailsCol.scrollTop = 0;
-        }
-
-        function selectHwOption(btn) {
-            const card = btn.closest('.equip-card');
-            if (!card) return;
-            const wasActive = btn.classList.contains('is-active');
-            card.querySelectorAll('.hw-opt').forEach(b => b.classList.remove('is-active'));
-            if (!wasActive) {
-                btn.classList.add('is-active');
-            }
-            updateQuoteSummary();
         }
 
         function renderFormaYLinea() {
@@ -2219,31 +2092,28 @@
             }
             renderFormaYLinea();
             updateLineaManijasVisibility();
-            updateHerrajesVisibility();
             updateQuoteSummary();
         }
+
         function updateLineaManijasVisibility() {
             const section = document.getElementById('lineaManijasSection');
-            const targetEl = document.getElementById('lineaManijasTarget');
             if (!section) return;
 
-            const elegidasConManija = modalState.lineas
-                .map(id => LINEAS_MUEBLE.find(l => l.id === id))
-                .filter(l => l && l.requiereManija);
+            const requiere = modalState.lineas.some(id => LINEAS_MUEBLE.find(l => l.id === id)?.requiereManija);
 
-            if (elegidasConManija.length > 0) {
+            if (requiere) {
                 section.removeAttribute('hidden');
-                if (targetEl) {
-                    targetEl.textContent = elegidasConManija.map(l => l.nombre).join(' y ');
-                }
+                renderManijas();
             } else {
                 section.setAttribute('hidden', '');
+                modalState.manija = null;
             }
         }
 
         function openDialog(itemId) {
             const item = CATALOGO.find(i => i.id === itemId);
             if (!item) return;
+
             modalState.muebleId = itemId;
             modalState.medidaIdx = 0;
             modalState.vistaActiva = CAT_A_QUICK[item.categoria] || 'bajo-mesada';
@@ -2255,11 +2125,13 @@
             modalState.dlgMelTab = 'lisa';
             modalState.forma = null;
             modalState.lineas = [];
+            modalState.manija = null;
 
             switchDetailsTab('forma-linea');
             switchMobileTab('config');
             resetEquipCards();
             renderFormaYLinea();
+            updateLineaManijasVisibility();
 
             const melCol = document.querySelector('.dlg-mel-panel');
             const detailsCol = document.querySelector('.dlg-right-col');
@@ -2307,7 +2179,6 @@
                 }
             }
 
-            updateHerrajesVisibility();
             updateQuoteSummary();
         }
 
@@ -2332,25 +2203,6 @@
             return lines.length ? `\n\nEstructura:\n${lines.join('\n')}` : '';
         }
 
-        function getHerrajesSummary() {
-            const herrajesSec = document.getElementById('herrajesContainer');
-            if (!herrajesSec || herrajesSec.hasAttribute('hidden')) return '';
-
-            const lines = [];
-            const colorVal = document.getElementById('herrajeColorSelect')?.value.trim();
-            if (colorVal) lines.push(`• Color: ${colorVal}`);
-
-            herrajesSec.querySelectorAll('.equip-card[data-hw-group]').forEach(card => {
-                if (card.hidden) return;
-                const groupName = card.dataset.hwGroup;
-                const activeOpt = card.querySelector('.hw-opt.is-active span:last-child');
-                if (groupName && activeOpt) {
-                    lines.push(`• ${groupName}: ${activeOpt.textContent.trim()}`);
-                }
-            });
-
-            return lines.length ? `\n\nHerrajes:\n${lines.join('\n')}` : '';
-        }
 
         function getEquipamientoSummary() {
             const lines = [];
@@ -2457,7 +2309,7 @@
                 ? `Hola Pinopolis! Quiero asesoramiento personalizado para ${nombreModelo}${melTextAsesoria}.${formaLine}${lineaLine}`
                 : `Hola Pinopolis! Quiero cotizar:\n• Modelo: ${nombreModelo}\n• Medida: ${medidaTexto}${formaLine}${lineaLine}${melLineCotizar}`;
 
-            const fullText = baseText + getEstructuraSummary() + getHerrajesSummary() + getEquipamientoSummary();
+            const fullText = baseText + getEstructuraSummary() + getEquipamientoSummary();
             document.getElementById('dlgWa').href = `https://wa.me/5491122334455?text=${encodeURIComponent(fullText)}`;
         }
 
