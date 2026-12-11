@@ -12,6 +12,12 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap');
 
+        :root {
+            --pino-red: #cc292b;
+            --pino-red-soft: #fdf5f4;
+            --pino-red-border: rgba(204, 41, 43, 0.28);
+        }
+
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
@@ -117,7 +123,7 @@
             font-weight: 800;
             letter-spacing: .14em;
             text-transform: uppercase;
-            color: #a9643c;
+            color: var(--pino-red);
             white-space: nowrap;
         }
 
@@ -126,6 +132,7 @@
             gap: 5px;
             flex: 1;
             max-width: 330px;
+            margin: 0 auto;
         }
 
         .dlg-quick-btn {
@@ -144,12 +151,13 @@
         }
 
         .dlg-quick-btn:hover {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .dlg-quick-btn.is-on {
-            background: #2a261f;
-            border-color: #2a261f;
+            background: var(--pino-red);
+            border-color: var(--pino-red);
             color: #fff;
         }
 
@@ -279,10 +287,15 @@
             transition: all .15s;
         }
 
+        .dlg-mel-tabs button:hover {
+            border-color: var(--pino-red);
+            color: var(--pino-red);
+        }
+
         .dlg-mel-tabs button.is-on {
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
-            border-color: #2a261f;
+            border-color: var(--pino-red);
         }
 
         .dlg-mel-grid {
@@ -305,13 +318,13 @@
         }
 
         .dlg-mel-btn:hover {
-            border-color: #8c8275;
+            border-color: var(--pino-red);
         }
 
         .dlg-mel-btn.is-on {
-            border-color: #2a261f;
-            background: #faf6ee;
-            box-shadow: inset 0 0 0 1px #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red-soft);
+            box-shadow: inset 0 0 0 1px var(--pino-red);
         }
 
         .dlg-mel-btn.is-on .dlg-mel-check {
@@ -368,7 +381,7 @@
             width: 13px;
             height: 13px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 7.5px;
             align-items: center;
@@ -387,7 +400,7 @@
             max-width: 100%;
         }
 
-        /* ---- COLUMNA DERECHA: MEDIDAS + FORMA + ESTRUCTURA + LÍNEA + HERRAJES + EQUIPAMIENTO ---- */
+        /* ---- COLUMNA DERECHA: MEDIDAS + FORMA + ESTRUCTURA + LÍNEA + MANIJAS + EQUIPAMIENTO ---- */
         .dlg-right-col {
             grid-area: rightcol;
             padding: 16px 48px 20px 22px;
@@ -439,17 +452,18 @@
         }
 
         .size-opt:hover .size-main {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .size-opt input:checked + .size-main {
-            border-color: #2a261f;
-            background: #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red);
             color: #ffffff;
         }
 
         .dlg-cat {
-            color: #a9643c;
+            color: var(--pino-red);
             font-size: .62rem;
             font-weight: 800;
             letter-spacing: .14em;
@@ -485,10 +499,14 @@
             white-space: nowrap;
         }
 
+        .dtab-btn:hover {
+            color: var(--pino-red);
+        }
+
         .dtab-btn.is-active {
-            background: #2a261f;
+            background: var(--pino-red);
             color: #ffffff;
-            box-shadow: 0 2px 6px rgba(42, 38, 31, .16);
+            box-shadow: 0 2px 8px rgba(204, 41, 43, .24);
         }
 
         .dlg-right-col[data-dtab="forma-linea"] #estructuraBlock,
@@ -506,7 +524,7 @@
             display: none;
         }
 
-        /* ---- GRILLAS DE FORMA Y LÍNEA ---- */
+        /* ---- GRILLAS DE FORMA, LÍNEA Y MANIJAS ---- */
         .fl-section-head {
             display: flex;
             align-items: center;
@@ -558,13 +576,13 @@
         }
 
         .fl-card:hover {
-            border-color: #8c8275;
+            border-color: var(--pino-red);
         }
 
         .fl-card.is-on {
-            border-color: #2a261f;
-            background: #faf6ee;
-            box-shadow: inset 0 0 0 1px #2a261f;
+            border-color: var(--pino-red);
+            background: var(--pino-red-soft);
+            box-shadow: inset 0 0 0 1px var(--pino-red);
         }
 
         .fl-check {
@@ -575,7 +593,7 @@
             width: 16px;
             height: 16px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 8.5px;
             align-items: center;
@@ -667,8 +685,9 @@
             align-items: center;
             padding: 3px 9px;
             border-radius: 999px;
-            background: #181613;
-            color: #ffffff;
+            background: var(--pino-red-soft);
+            border: 1px solid var(--pino-red-border);
+            color: var(--pino-red);
             font-size: 9.5px;
             font-weight: 700;
         }
@@ -679,7 +698,7 @@
             padding: 12px;
             border-radius: 13px;
             background: #fffdf9;
-            border: 1.5px solid #2a261f;
+            border: 1.5px solid var(--pino-red);
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -718,11 +737,16 @@
             display: block;
         }
 
-        .manijas-grid .fl-unknown-box {
-            height: 92px;
+        .fl-card:hover .fl-manija-vis img {
+            transform: scale(1.1);
         }
 
-        /* Grillas compactas de tarjetas (3 cols para estructura, 2 cols para herrajes y equipamiento) */
+        .manijas-grid .fl-unknown-box {
+            height: 104px;
+            background: #efede8;
+        }
+
+        /* Grillas compactas de tarjetas (3 cols para estructura, 2 cols para equipamiento) */
         .estructura-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -772,7 +796,7 @@
             width: 17px;
             height: 17px;
             border-radius: 50%;
-            background: #2a261f;
+            background: var(--pino-red);
             color: #fff;
             font-size: 9.5px;
             display: inline-flex;
@@ -805,13 +829,14 @@
         }
 
         .eq-btn:hover {
-            border-color: #2a261f;
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         .eq-btn.is-active {
-            background: #181613;
+            background: var(--pino-red);
             color: #ffffff;
-            border-color: #181613;
+            border-color: var(--pino-red);
         }
 
         .equip-extra {
@@ -852,81 +877,8 @@
 
         .equip-extra input:focus,
         .equip-extra select:focus {
-            border-color: #a9643c;
+            border-color: var(--pino-red);
             background: #fff;
-        }
-
-        .herrajes-section {
-            margin-top: 12px;
-            padding-top: 10px;
-            border-top: 1px dashed rgba(120, 95, 65, .25);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .herrajes-section[hidden] {
-            display: none;
-        }
-
-        .hw-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 5px;
-            width: 100%;
-        }
-
-        .hw-opt {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 3px;
-            padding: 5px 3px;
-            border-radius: 8px;
-            border: 1.5px solid #d6c8b3;
-            background: #ffffff;
-            color: #2a261f;
-            font-size: 9px;
-            font-weight: 600;
-            text-align: center;
-            line-height: 1.15;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .hw-opt:hover {
-            border-color: #2a261f;
-        }
-
-        .hw-opt.is-active {
-            background: #181613;
-            color: #ffffff;
-            border-color: #181613;
-        }
-
-        .hw-thumb {
-            width: 100%;
-            height: 26px;
-            padding: 2px 3px;
-            border-radius: 5px;
-            background: #f7f2ea;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(120, 95, 65, .12);
-        }
-
-        .hw-thumb svg {
-            width: 100%;
-            max-width: 38px;
-            height: 20px;
-            display: block;
-        }
-
-        .hw-opt.is-active .hw-thumb {
-            background: #2c2823;
-            border-color: rgba(255, 255, 255, .15);
         }
 
         /* ---- PIE DE MODAL (RESUMEN + WHATSAPP) ---- */
@@ -981,6 +933,12 @@
             cursor: pointer;
             color: #2a261f;
             box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+            transition: border-color .15s, color .15s;
+        }
+
+        .dlg-close:hover {
+            border-color: var(--pino-red);
+            color: var(--pino-red);
         }
 
         /* ---- AJUSTE FINO PARA NOTEBOOKS BAJAS (<= 780px DE ALTO) ---- */
@@ -1048,12 +1006,9 @@
             }
 
             .dlg-quick-group {
-            display: flex;
-            gap: 5px;
-            flex: 1;
-            max-width: 330px;
-            margin: 0 auto;
-        }
+                max-width: 100%;
+                width: 100%;
+            }
 
             .dlg-vis-scene {
                 order: 2;
@@ -1109,9 +1064,9 @@
             }
 
             .mob-tab-btn.is-active {
-                background: #2a261f;
+                background: var(--pino-red);
                 color: #ffffff;
-                box-shadow: 0 2px 8px rgba(42, 38, 31, .18);
+                box-shadow: 0 2px 8px rgba(204, 41, 43, .24);
             }
 
             .dlg-mel-panel {
